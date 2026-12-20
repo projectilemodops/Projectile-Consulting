@@ -1,6 +1,9 @@
-/** @type {import('tailwindcss').Config} */
-globalThis.tailwind = globalThis.tailwind || {};
-globalThis.tailwind.config = {
+/** Tailwind build config for the Projectile Consulting site.
+ *  Rebuild the stylesheet after changing classes in any page:
+ *  npx tailwindcss@3 -c tailwind.config.js -i src/input.css -o assets/css/styles.css --minify
+ */
+module.exports = {
+  content: ['./*.html', './assets/js/*.js'],
   darkMode: 'class',
   theme: {
     extend: {
@@ -93,5 +96,5 @@ globalThis.tailwind.config = {
       },
     },
   },
+  plugins: [require('@tailwindcss/forms'), require('@tailwindcss/container-queries')],
 };
-if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;

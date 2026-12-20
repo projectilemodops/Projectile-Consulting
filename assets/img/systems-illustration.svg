@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 520" role="img" aria-labelledby="t d">
+  <title id="t">One system connecting every department</title>
+  <desc id="d">A central sign-in hub linked to front desk, people, revenue, control and reporting modules.</desc>
+  <rect width="600" height="520" fill="#0F5C5A"/>
+  <g stroke="#ABEFEB" stroke-opacity=".45" stroke-width="2" fill="none">
+    <path d="M300 260 L120 110"/><path d="M300 260 L480 110"/><path d="M300 260 L90 300"/>
+    <path d="M300 260 L510 300"/><path d="M300 260 L200 440"/><path d="M300 260 L400 440"/>
+  </g>
+  <g font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" fill="#202B2D" text-anchor="middle">
+    <g><rect x="40" y="78" width="160" height="64" rx="12" fill="#FFFFFF"/><text x="120" y="116">Front desk</text></g>
+    <g><rect x="400" y="78" width="160" height="64" rx="12" fill="#FFFFFF"/><text x="480" y="116">People</text></g>
+    <g><rect x="14" y="268" width="152" height="64" rx="12" fill="#FFFFFF"/><text x="90" y="306">Revenue</text></g>
+    <g><rect x="434" y="268" width="152" height="64" rx="12" fill="#FFFFFF"/><text x="510" y="306">Control</text></g>
+    <g><rect x="120" y="408" width="160" height="64" rx="12" fill="#FFFFFF"/><text x="200" y="446">Reporting</text></g>
+    <g><rect x="320" y="408" width="160" height="64" rx="12" fill="#FFF0EB"/><text x="400" y="446">Automation</text></g>
+  </g>
+  <circle cx="300" cy="260" r="78" fill="#FF6B4A"/>
+  <text x="300" y="254" font-family="Space Grotesk, Arial, sans-serif" font-size="20" font-weight="700" fill="#202B2D" text-anchor="middle">One sign-in</text>
+  <text x="300" y="280" font-family="Inter, Arial, sans-serif" font-size="14" fill="#202B2D" text-anchor="middle">one source of truth</text>
+</svg>
