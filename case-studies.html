@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Case Studies | Projectile Consulting</title>
+  <meta name="description" content="How businesses moved from scattered spreadsheets and chats to one client-owned system.">
+  <link rel="icon" type="image/svg+xml" href="assets/img/emblem.svg">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="assets/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-projectile-coral selection:text-on-projectile-coral">
+
+  <!-- Sticky Site Header -->
+  <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-page-margin h-20 flex items-center justify-between gap-gutter-lg">
+      <!-- Brand Mark -->
+      <a href="index.html" class="flex items-center gap-gutter-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-projectile-teal rounded">
+        <img src="assets/img/emblem.svg" alt="Projectile Consulting emblem" class="h-10 w-auto">
+        <div class="flex flex-col leading-none">
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-projectile-teal tracking-tight leading-none">PROJECTILE</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant tracking-widest uppercase">CONSULTING</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-xl">
+        <a href="what-we-build.html" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">What We Build</a>
+        <a href="who-we-serve.html" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Who We Serve</a>
+        <a href="how-we-work.html" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">How We Work</a>
+        <a href="case-studies.html" aria-current="page" data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary border-b-2 border-projectile-coral py-1">Case Studies</a>
+        <a href="our-story.html" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Our Story</a>
+      </nav>
+
+      <!-- Header CTA + Mobile Menu Toggle -->
+      <div class="flex items-center gap-gutter-sm">
+        <a href="book-a-review.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-projectile-coral text-on-projectile-coral font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-secondary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-projectile-teal">
+          <span data-design-text-token="label-lg">Book a Process Review</span>
+        </a>
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-light-outline-variant bg-light-surface text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" hidden class="md:hidden border-t border-light-outline-variant bg-light-surface px-page-margin py-gutter-lg">
+      <nav aria-label="Mobile" class="flex flex-col gap-gutter-md">
+        <a href="what-we-build.html" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface hover:text-light-primary">What We Build</a>
+        <a href="who-we-serve.html" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface hover:text-light-primary">Who We Serve</a>
+        <a href="how-we-work.html" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface hover:text-light-primary">How We Work</a>
+        <a href="case-studies.html" aria-current="page" data-design-text-token="body-md" class="font-body text-body-md text-light-primary font-semibold">Case Studies</a>
+        <a href="our-story.html" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface hover:text-light-primary">Our Story</a>
+        <a href="book-a-review.html" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-projectile-coral text-on-projectile-coral font-label text-label-lg">
+          <span data-design-text-token="label-lg">Book a Process Review</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- 1. Case Study Hero Band -->
+    <section class="bg-light-inverse-surface text-light-inverse-on-surface overflow-hidden">
+      <div class="max-w-7xl mx-auto px-page-margin py-section lg:py-section-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+          <!-- Breadcrumb & Category -->
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <a href="index.html" data-design-text-token="label-md" class="font-label text-label-md text-primary-90 hover:text-light-inverse-on-surface transition-colors">Home</a>
+            <span class="text-primary-90" aria-hidden="true">/</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-projectile-coral">Case Studies</span>
+          </div>
+
+          <!-- Case Study Switcher Tabs -->
+          <div role="tablist" aria-label="Select case study" class="flex flex-wrap gap-gutter-sm">
+            <button type="button" role="tab" aria-selected="true" data-case-tab="group" class="case-tab px-gutter-md py-2 rounded-full font-label text-label-md bg-projectile-coral text-on-projectile-coral transition-colors duration-state-change">
+              Multi-Sector Group
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-case-tab="holding" class="case-tab px-gutter-md py-2 rounded-full font-label text-label-md bg-primary-20 text-primary-90 hover:bg-projectile-teal transition-colors duration-state-change">
+              Holding Company Sales Ops
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-case-tab="lite" class="case-tab px-gutter-md py-2 rounded-full font-label text-label-md bg-primary-20 text-primary-90 hover:bg-projectile-teal transition-colors duration-state-change">
+              Real Estate &amp; Sales Teams
+            </button>
+          </div>
+
+          <h1 id="case-headline" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-inverse-on-surface text-balance">
+            From scattered spreadsheets to <span class="text-projectile-coral">one unified platform.</span>
+          </h1>
+
+          <p id="case-summary" data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-primary-90 max-w-prose text-pretty">
+            How a growing Nigerian multi-sector group chose custom modular operations over a rigid foreign ERP—uniting Front Desk, Customer Service, Leads, and Finance under one client-owned sign-in.
+          </p>
+
+          <!-- Outcome Metrics Strip -->
+          <div class="grid grid-cols-3 gap-gutter-md pt-gutter-md border-t border-primary-20">
+            <div class="flex flex-col gap-gutter-xs">
+              <span id="metric-1-val" data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-projectile-coral tabular-nums">1</span>
+              <span id="metric-1-label" data-design-text-token="body-sm" class="font-body text-body-sm text-primary-90">Shared staff sign-in</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span id="metric-2-val" data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-inverse-on-surface tabular-nums">4</span>
+              <span id="metric-2-label" data-design-text-token="body-sm" class="font-body text-body-sm text-primary-90">Divisions connected</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span id="metric-3-val" data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-inverse-on-surface tabular-nums">₦0</span>
+              <span id="metric-3-label" data-design-text-token="body-sm" class="font-body text-body-sm text-primary-90">Annual per-seat fees</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Editorial Image -->
+        <div class="lg:col-span-5">
+          <div class="rounded-xl overflow-hidden border border-primary-20 bg-primary-20">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDG8uie3hoGMalTXM4YtoWvw9aU4lfGwRzJuYJYZzI8CALUBen2WfHKZ0VFC8eJ2Wpnik7Hh5IXOtkSEKGwjUN-isMzHwOuK-oECe5SxxWX0KJH3MB57MUvpnbGx2NVbvl6h_7Pi7QnvdVGZvS3SJDJbqBs18KIMFLGkXqnAYPIm1Bw54RAb-Vf-z39PwsUz4XYHhtPZ15YfExmZRffef7X5kNeyuHsA3wGu0A0cJsAZmrK-Pb6he7F-fmG0nDjVC4" alt="Nigerian business leaders reviewing operational workflows in a modern office" class="w-full h-80 lg:h-[420px] object-cover">
+          </div>
+        </div>
+      </div>
+
+      <!-- Brand Stripe Accent -->
+      <div class="h-2 w-full grid grid-cols-12">
+        <div class="col-span-3 bg-projectile-coral"></div>
+        <div class="col-span-1 bg-light-secondary-container"></div>
+        <div class="col-span-8 bg-projectile-teal"></div>
+      </div>
+    </section>
+
+    <!-- 2. The Starting Point & Fork in the Road -->
+    <section class="bg-light-surface py-section lg:py-section-lg">
+      <div class="max-w-7xl mx-auto px-page-margin">
+        <div class="max-w-3xl mb-gutter-xl">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-coral-text uppercase tracking-wider">Context &amp; Decision</span>
+          <h2 id="context-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface mt-gutter-xs mb-gutter-md text-balance">
+            The starting point: data in a dozen places, and a fork in the road.
+          </h2>
+          <p id="context-body" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            The organisation had grown across multiple teams and subsidiaries, each running its own spreadsheets, chats, and standalone tools. Leadership needed live figures and clear approval chains—without forcing profitable teams into a foreign template.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+          <!-- Before -->
+          <article class="p-gutter-xl rounded-lg bg-light-surface-dim border border-light-outline-variant flex flex-col gap-gutter-md h-full">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-10 h-10 rounded bg-light-surface border border-light-outline-variant text-light-on-surface-variant flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+              </div>
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Before: Scattered Truth</h3>
+            </div>
+            <ul id="before-list" class="flex flex-col gap-gutter-sm">
+              <li class="flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-light-on-surface-variant text-body-lg shrink-0 mt-0.5" aria-hidden="true">remove</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Separate sheets and tools per team, with each department holding its own version of the numbers.</span>
+              </li>
+              <li class="flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-light-on-surface-variant text-body-lg shrink-0 mt-0.5" aria-hidden="true">remove</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Approvals happening inside WhatsApp threads—easy to miss, hard to audit, and slow for leadership.</span>
+              </li>
+              <li class="flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-light-on-surface-variant text-body-lg shrink-0 mt-0.5" aria-hidden="true">remove</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">A proposed off-the-shelf foreign ERP priced in dollars that would have forced teams to abandon working workflows.</span>
+              </li>
+            </ul>
+          </article>
+
+          <!-- After / Choice -->
+          <article class="p-gutter-xl rounded-lg bg-light-primary-container border border-light-primary flex flex-col gap-gutter-md h-full">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-10 h-10 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined" aria-hidden="true">route</span>
+              </div>
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-primary-container">The Path Chosen: Modular Operations</h3>
+            </div>
+            <ul id="after-list" class="flex flex-col gap-gutter-sm">
+              <li class="flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-light-primary text-body-lg shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-primary-container">Mapped each department&#39;s real everyday process first—keeping what already drove revenue.</span>
+              </li>
+              <li class="flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-light-primary text-body-lg shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-primary-container">Moved business rules and uneditable audit trails into a central database with automated permission tests.</span>
+              </li>
+              <li class="flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-light-primary text-body-lg shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-primary-container">Delivered one connected, mobile-first platform handed over to the client with full documentation.</span>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Architecture & Modules Delivered -->
+    <section class="bg-light-surface-dim py-section lg:py-section-lg border-y border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin">
+        <div class="max-w-2xl mb-gutter-xl">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-primary uppercase tracking-wider">What Was Built</span>
+          <h2 id="modules-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface mt-gutter-xs mb-gutter-sm text-balance">
+            Four connected divisions, one source of truth.
+          </h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+            Every division operates inside one shared portal with role-based access and mobile-first screens for leadership on the move.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-gutter-lg rounded-lg bg-light-surface border border-light-outline-variant flex flex-col gap-gutter-md h-full">
+            <header class="flex items-center gap-gutter-md">
+              <div class="w-10 h-10 rounded bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined" aria-hidden="true">door_front</span>
+              </div>
+              <div>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Front Door &amp; Role Portal</h3>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Single Sign-In &amp; Access Control</p>
+              </div>
+            </header>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Staff sign in once and are routed directly to their division&#39;s workspace. When someone changes roles or leaves, access revokes cleanly in one place.
+            </p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-gutter-lg rounded-lg bg-light-surface border border-light-outline-variant flex flex-col gap-gutter-md h-full">
+            <header class="flex items-center gap-gutter-md">
+              <div class="w-10 h-10 rounded bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined" aria-hidden="true">trending_up</span>
+              </div>
+              <div>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Leads &amp; Customer Service</h3>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Pipeline &amp; Ticketing</p>
+              </div>
+            </header>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Inbound leads and client requests flow into structured pipelines with named owners, follow-up reminders, and clear resolution histories.
+            </p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-gutter-lg rounded-lg bg-light-surface border border-light-outline-variant flex flex-col gap-gutter-md h-full">
+            <header class="flex items-center gap-gutter-md">
+              <div class="w-10 h-10 rounded bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>
+              </div>
+              <div>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Finance &amp; Approval Chains</h3>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Database-Enforced Control</p>
+              </div>
+            </header>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Requisitions follow fixed, unbypassable chains where nobody approves their own work, replacing informal chat sign-offs with an uneditable audit log.
+            </p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-gutter-lg rounded-lg bg-light-surface border border-light-outline-variant flex flex-col gap-gutter-md h-full">
+            <header class="flex items-center gap-gutter-md">
+              <div class="w-10 h-10 rounded bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined" aria-hidden="true">monitoring</span>
+              </div>
+              <div>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Live Leadership Reporting</h3>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Phone-First Visibility</p>
+              </div>
+            </header>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Founders and department heads inspect real-time figures—and any discrepancies—directly on their phone instead of waiting days for manual reports.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Key Lessons & Outcomes -->
+    <section class="bg-light-primary-container py-section lg:py-section-lg border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-primary uppercase tracking-wider">Outcome</span>
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-primary-container text-balance">
+            Built to outlive the builder.
+          </h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            The system was handed over with setup guides, decision logs, and staff training—proving that Nigerian businesses can own enterprise-grade operations without foreign per-seat lock-in.
+          </p>
+        </div>
+
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-gutter-md items-stretch">
+          <div class="p-gutter-lg rounded-lg bg-light-surface border border-light-outline-variant flex flex-col gap-gutter-xs h-full">
+            <span class="material-symbols-outlined text-coral-text text-headline-md" aria-hidden="true">bolt</span>
+            <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Start with one pain</h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+              Every successful rollout begins with the single division hurting most, then expands cleanly.
+            </p>
+          </div>
+
+          <div class="p-gutter-lg rounded-lg bg-light-surface border border-light-outline-variant flex flex-col gap-gutter-xs h-full">
+            <span class="material-symbols-outlined text-coral-text text-headline-md" aria-hidden="true">verified</span>
+            <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Honest numbers</h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+              Discrepancies surface immediately rather than getting smoothed over in manual spreadsheets.
+            </p>
+          </div>
+
+          <div class="p-gutter-lg rounded-lg bg-light-surface border border-light-outline-variant flex flex-col gap-gutter-xs h-full">
+            <span class="material-symbols-outlined text-coral-text text-headline-md" aria-hidden="true">key</span>
+            <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Full ownership</h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+              The client owns the codebase and data, with internal teams trained to run daily operations.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Closing CTA Band -->
+    <section class="bg-light-inverse-surface text-light-inverse-on-surface py-section lg:py-section-lg">
+      <div class="max-w-7xl mx-auto px-page-margin flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-xl">
+        <div class="max-w-2xl flex flex-col gap-gutter-md">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-primary-90 uppercase tracking-wider">45-Minute Process Review</span>
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-inverse-on-surface text-balance">
+            Ready to turn your process into <span class="text-projectile-coral">your own system?</span>
+          </h2>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-primary-90 text-pretty">
+            Book a 45-minute Process Review with a principal. We will map your biggest operational bottleneck and outline what a custom, client-owned build looks like.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-md shrink-0">
+          <a href="book-a-review.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded bg-projectile-coral text-on-projectile-coral font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-secondary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-90">
+            <span data-design-text-token="label-lg">Book a Process Review</span>
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
+          </a>
+          <a href="index.html" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded border border-primary-20 bg-primary-20 text-light-inverse-on-surface font-label text-label-lg transition-colors duration-state-change hover:bg-projectile-teal">
+            <span data-design-text-token="label-lg">Back to Home</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="bg-light-inverse-surface text-light-inverse-on-surface border-t border-primary-20">
+    <div class="max-w-7xl mx-auto px-page-margin py-section flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-xl">
+      <div class="flex flex-col gap-gutter-sm max-w-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="p-1.5 rounded bg-light-surface flex items-center justify-center">
+            <img src="assets/img/emblem.svg" alt="Projectile Consulting emblem" class="h-8 w-auto">
+          </div>
+          <div class="flex flex-col leading-none">
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-inverse-on-surface tracking-tight leading-none">PROJECTILE</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary-90 tracking-widest uppercase">CONSULTING</span>
+          </div>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-primary-90">
+          We turn the way your business already works into the software it runs on.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-gutter-xl">
+        <a href="what-we-build.html" data-design-text-token="body-sm" class="font-body text-body-sm text-primary-90 hover:text-light-inverse-on-surface">What We Build</a>
+        <a href="who-we-serve.html" data-design-text-token="body-sm" class="font-body text-body-sm text-primary-90 hover:text-light-inverse-on-surface">Who We Serve</a>
+        <a href="how-we-work.html" data-design-text-token="body-sm" class="font-body text-body-sm text-primary-90 hover:text-light-inverse-on-surface">How We Work</a>
+        <a href="case-studies.html" data-design-text-token="body-sm" class="font-body text-body-sm text-primary-90 hover:text-light-inverse-on-surface">Case Studies</a>
+        <a href="our-story.html" data-design-text-token="body-sm" class="font-body text-body-sm text-primary-90 hover:text-light-inverse-on-surface">Our Story</a>
+        <a href="book-a-review.html" data-design-text-token="body-sm" class="font-body text-body-sm text-projectile-coral hover:underline">Book a Process Review</a>
+      </div>
+    </div>
+    <div class="border-t border-primary-20">
+      <div class="max-w-7xl mx-auto px-page-margin py-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-primary-90">© 2026 Projectile Consulting. All rights reserved.</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-primary-90">Nigeria &amp; Africa · Custom Business Systems</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
