@@ -266,12 +266,19 @@
             confirmation.removeAttribute('hidden');
             confirmation.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }
-          function fallback() {
-            // Booking service not reachable: open an email so the request is not lost.
-            window.location.href = 'mailto:' + PROJECTILE_EMAIL + '?subject=' +
-              encodeURIComponent('Process Review request: ' + data.company) + '&body=' + encodeURIComponent(message);
-            done('Thank you, ' + data.name + '. Your email app should now open with your request for ' + data.company +
-              '. Press send and we will reach out within one business day. Prefer WhatsApp? Use the button below.');
+          function fallback(reason) {
+            // Booking could not be saved. Keep the form so the visitor can try again, and offer WhatsApp.
+            var wa = 'https://wa.me/' + PROJECTILE_WHATSAPP + '?text=' + encodeURIComponent(message);
+            submitError.textContent = '';
+            submitError.appendChild(document.createTextNode('We could not save your booking just now. Please press Book a Process Review again in a moment, or '));
+            var a = document.createElement('a');
+            a.href = wa; a.target = '_blank'; a.rel = 'noopener';
+            a.className = 'underline font-semibold';
+            a.textContent = 'send it to us on WhatsApp';
+            submitError.appendChild(a);
+            submitError.appendChild(document.createTextNode('.'));
+            submitError.hidden = false;
+            if (reason && window.console) console.warn('Booking failed:', reason);
           }
 
           fetch('/api/book', {
@@ -291,9 +298,9 @@
               submitError.textContent = r.body.error;
               submitError.hidden = false;
             } else {
-              fallback();
+              fallback(r.body && r.body.reason);
             }
-          }).catch(fallback).then(function () {
+          }).catch(function () { fallback('network'); }).then(function () {
             submitBtn.disabled = false;
             if (submitLabel) submitLabel.textContent = 'Book a Process Review';
           });
