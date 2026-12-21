@@ -39,3 +39,24 @@ npx tailwindcss -c tailwind.config.js -i src/input.css -o assets/css/styles.css 
 ```
 
 Then commit the updated `assets/css/styles.css`.
+
+## Ask Projectile (AI suggestions)
+
+The booking form has an "Ask Projectile" button. It sends the visitor's description to `/api/ask`, which suggests where to start (Mod Ops Lite, or Mod Ops with 1 to 3 modules).
+
+- Server code: `lib/ask-core.mjs`, exposed by `api/ask.mjs` (Vercel) and `netlify/functions/ask.mjs` (Netlify).
+- Providers are tried in order until one answers: Gemini, Groq, Gemini backup model, Groq backup model.
+- If the API cannot be reached at all, the page falls back to a simple keyword-based suggestion, so the button always responds.
+
+Environment variables (set them in the Vercel or Netlify project settings, never in the code):
+
+| Variable | Required | Default |
+|---|---|---|
+| `GEMINI_API_KEY` | yes (or Groq) | |
+| `GROQ_API_KEY` | yes (or Gemini) | |
+| `GEMINI_MODEL` | no | `gemini-3.8-flash` |
+| `GEMINI_BACKUP_MODEL` | no | `gemini-3.5-flash-lite` |
+| `GROQ_MODEL` | no | `openai/gpt-oss-120b` |
+| `GROQ_BACKUP_MODEL` | no | `openai/gpt-oss-20b` |
+
+Netlify drag-and-drop deploys do not run functions. Connect the GitHub repository to Netlify (or use Vercel) for the AI to work.

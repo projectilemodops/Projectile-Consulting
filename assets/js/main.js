@@ -23,19 +23,132 @@
       var confirmationText = document.getElementById('confirmation-text');
       var resetBtn = document.getElementById('reset-form-btn');
 
+      // ---------- Ask Projectile ----------
+      var MODULE_HINTS = [
+        { name: 'Revenue', words: ['lead', 'sales', 'customer', 'client', 'follow', 'crm', 'order', 'pipeline', 'prospect', 'telesales', 'deal', 'buyer', 'complaint', 'support', 'ticket'] },
+        { name: 'Control', words: ['approv', 'requisition', 'expense', 'spend', 'payment', 'finance', 'money', 'leak', 'fraud', 'cash', 'budget', 'procure', 'purchase', 'audit', 'stock', 'inventory', 'asset'] },
+        { name: 'Reporting', words: ['report', 'dashboard', 'month end', 'month-end', 'numbers', 'visibility', 'single view', 'spreadsheet', 'excel', 'kpi', 'performance'] },
+        { name: 'People', words: ['staff', 'employee', 'leave', 'attendance', 'hr', 'clock', 'payroll', 'team chat', 'onboard', 'hiring'] },
+        { name: 'Front Door', words: ['login', 'sign-in', 'sign in', 'access', 'password', 'tools', "don't talk", 'scattered', 'different apps', 'departments'] },
+        { name: 'Automation & AI', words: ['remind', 'alert', 'sms', 'whatsapp message', 'notify', 'automat', 'manual', 're-type', 'retype'] }
+      ];
+
+      function localSuggestion(text) {
+        var t = text.toLowerCase();
+        var scored = MODULE_HINTS.map(function (m) {
+          var n = 0;
+          m.words.forEach(function (w) { if (t.indexOf(w) !== -1) n++; });
+          return { name: m.name, n: n };
+        }).filter(function (m) { return m.n > 0; }).sort(function (x, y) { return y.n - x.n; });
+        var small = /\b(agent|realtor|freelance|just me|small sales team|solo|myself)\b/.test(t);
+        if (small && scored.length && scored[0].name === 'Revenue' && scored.length <= 2) {
+          return {
+            product: 'Mod Ops Lite', modules: [],
+            summary: 'A ready-made pipeline for your leads, follow-ups and commissions.',
+            why: 'From what you described, the main need is keeping track of leads and following up on time. Mod Ops Lite covers that and can grow into a fuller system later.',
+            first_step: 'In the Process Review we would look at where your leads come from and how you follow up today.'
+          };
+        }
+        var mods = scored.slice(0, 3).map(function (m) { return m.name; });
+        if (!mods.length) mods = ['Reporting'];
+        return {
+          product: 'Projectile Mod Ops', modules: mods,
+          summary: 'A system built around how your team already works, starting with ' + mods.join(', ').replace(/, ([^,]*)$/, ' and $1') + '.',
+          why: 'We would start with the area you said hurts most and build on the routines that already work for you, then add other parts when you are ready.',
+          first_step: 'In the Process Review we would map how this work moves today, step by step, before anything is built.'
+        };
+      }
+
+      var lastSuggestion = null;
+      var askBtn = document.getElementById('ask-projectile-btn');
+      var askLabel = document.getElementById('ask-projectile-label');
+      var needInput = document.getElementById('need-description');
+      var resultBox = document.getElementById('ask-projectile-result');
+      var errorBox = document.getElementById('ask-projectile-error');
+
+      function selectedHurts() {
+        return Array.prototype.map.call(document.querySelectorAll('input[name="hurts"]:checked'), function (c) { return c.value; });
+      }
+
+      function showSuggestion(rec) {
+        lastSuggestion = rec;
+        document.getElementById('ai-product').textContent = rec.product;
+        var modBox = document.getElementById('ai-modules');
+        modBox.textContent = '';
+        (rec.modules || []).forEach(function (m) {
+          var chip = document.createElement('span');
+          chip.className = 'inline-flex px-2.5 py-1 rounded-full bg-projectile-teal text-on-projectile-teal font-label text-label-md';
+          chip.textContent = m;
+          modBox.appendChild(chip);
+        });
+        modBox.hidden = !(rec.modules && rec.modules.length);
+        document.getElementById('ai-summary').textContent = rec.summary || '';
+        document.getElementById('ai-why').textContent = rec.why || '';
+        var first = document.getElementById('ai-first-step');
+        first.textContent = rec.first_step ? 'First step: ' + rec.first_step : '';
+        first.hidden = !rec.first_step;
+        resultBox.hidden = false;
+      }
+
+      function askProjectile() {
+        var text = needInput ? needInput.value.trim() : '';
+        var hurts = selectedHurts();
+        errorBox.hidden = true;
+        if (text.length < 15) {
+          errorBox.textContent = 'Tell us a little more about how the work happens today, then press Ask Projectile.';
+          errorBox.hidden = false;
+          if (needInput) needInput.focus();
+          return;
+        }
+        askBtn.disabled = true;
+        askLabel.textContent = 'Thinking...';
+        var companyEl = document.getElementById('company-name');
+        var controller = window.AbortController ? new AbortController() : null;
+        var timer = setTimeout(function () { if (controller) controller.abort(); }, 30000);
+        var fullText = text + (hurts.length ? '\nAreas ticked: ' + hurts.join('; ') : '');
+        fetch('/api/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ description: text, hurts: hurts, company: companyEl ? companyEl.value.trim() : '' }),
+          signal: controller ? controller.signal : undefined
+        }).then(function (res) {
+          return res.json().then(function (data) { return { status: res.status, data: data }; });
+        }).then(function (r) {
+          if (r.data && r.data.ok && r.data.recommendation) {
+            showSuggestion(r.data.recommendation);
+          } else if (r.status === 429) {
+            errorBox.textContent = r.data.error;
+            errorBox.hidden = false;
+          } else {
+            showSuggestion(localSuggestion(fullText));
+          }
+        }).catch(function () {
+          showSuggestion(localSuggestion(fullText));
+        }).then(function () {
+          clearTimeout(timer);
+          askBtn.disabled = false;
+          askLabel.textContent = 'Ask Projectile again';
+        });
+      }
+
+      if (askBtn && needInput && resultBox) askBtn.addEventListener('click', askProjectile);
+
       if (form && confirmation) {
         form.addEventListener('submit', function (e) {
           e.preventDefault();
-          var nameInput = document.getElementById('founder-name');
-          var companyInput = document.getElementById('company-name');
-          var nameVal = nameInput ? nameInput.value.trim() : '';
-          var companyVal = companyInput ? companyInput.value.trim() : '';
-          var contactInput = document.getElementById('work-email');
-          var painInput = document.getElementById('pain-point');
-          var contactVal = contactInput ? contactInput.value.trim() : '';
-          var painVal = painInput ? painInput.options[painInput.selectedIndex].text : '';
+          var val = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
+          var nameVal = val('founder-name');
+          var companyVal = val('company-name');
+          var hurts = selectedHurts();
           var message = 'Process Review request\n\nName: ' + nameVal + '\nCompany: ' + companyVal +
-            '\nContact: ' + contactVal + '\nProcess that hurts most: ' + painVal;
+            '\nWork email: ' + val('work-email') + '\nWhatsApp: ' + val('whatsapp-number') +
+            '\n\nProcesses hurting right now: ' + (hurts.length ? hurts.join('; ') : 'Not specified') +
+            '\n\nTheir need: ' + (val('need-description') || 'Not described');
+          if (lastSuggestion) {
+            message += '\n\nAsk Projectile suggested: ' + lastSuggestion.product +
+              (lastSuggestion.modules && lastSuggestion.modules.length ? ' (' + lastSuggestion.modules.join(', ') + ')' : '') +
+              '\n' + lastSuggestion.summary;
+          }
           var waLink = document.getElementById('whatsapp-link');
           if (waLink) waLink.href = 'https://wa.me/' + PROJECTILE_WHATSAPP + '?text=' + encodeURIComponent(message);
           window.location.href = 'mailto:' + PROJECTILE_EMAIL + '?subject=' +
@@ -53,6 +166,9 @@
       if (resetBtn && form && confirmation) {
         resetBtn.addEventListener('click', function () {
           form.reset();
+          lastSuggestion = null;
+          if (resultBox) resultBox.hidden = true;
+          if (askLabel) askLabel.textContent = 'Ask Projectile';
           confirmation.setAttribute('hidden', '');
           form.removeAttribute('hidden');
         });
