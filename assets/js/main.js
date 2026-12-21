@@ -88,6 +88,7 @@
         first.textContent = rec.first_step ? 'First step: ' + rec.first_step : '';
         first.hidden = !rec.first_step;
         resultBox.hidden = false;
+        unlockSubmit();
       }
 
       function askProjectile() {
@@ -133,33 +134,169 @@
 
       if (askBtn && needInput && resultBox) askBtn.addEventListener('click', askProjectile);
 
+      // ---------- Multi-select: processes hurting ----------
+      var ddToggle = document.getElementById('hurts-toggle');
+      var ddPanel = document.getElementById('hurts-panel');
+      var ddSummary = document.getElementById('hurts-summary');
+      var ddChips = document.getElementById('hurts-chips');
+      var ddCount = document.getElementById('hurts-count');
+
+      function setPanel(open) {
+        if (!ddPanel) return;
+        ddPanel.hidden = !open;
+        ddToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+          var first = ddPanel.querySelector('input');
+          if (first) first.focus();
+        }
+      }
+
+      function refreshHurts() {
+        var picked = selectedHurts();
+        if (ddSummary) {
+          ddSummary.textContent = picked.length ? picked.length + ' selected' : 'Select all that apply';
+          ddSummary.className = 'truncate ' + (picked.length ? 'text-light-on-surface' : 'text-light-on-surface-variant');
+        }
+        if (ddCount) ddCount.textContent = picked.length ? picked.length + ' selected' : 'None selected';
+        if (ddChips) {
+          ddChips.textContent = '';
+          picked.forEach(function (h) {
+            var chip = document.createElement('span');
+            chip.className = 'inline-flex px-2.5 py-1 rounded-full bg-projectile-teal/10 text-projectile-teal font-body text-body-sm';
+            chip.textContent = h;
+            ddChips.appendChild(chip);
+          });
+        }
+      }
+
+      if (ddToggle && ddPanel) {
+        ddToggle.addEventListener('click', function () { setPanel(ddPanel.hidden); });
+        document.getElementById('hurts-done').addEventListener('click', function () { setPanel(false); ddToggle.focus(); });
+        ddPanel.addEventListener('change', refreshHurts);
+        document.addEventListener('click', function (e) {
+          if (!ddPanel.hidden && !document.getElementById('hurts-dropdown').contains(e.target)) setPanel(false);
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !ddPanel.hidden) { setPanel(false); ddToggle.focus(); }
+        });
+      }
+
+      // ---------- Preferred date: weekdays only, from tomorrow ----------
+      var dateInput = document.getElementById('preferred-date');
+      var dateHint = document.getElementById('date-hint');
+      function isoDate(d) {
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+      if (dateInput) {
+        var min = new Date(); min.setDate(min.getDate() + 1);
+        while (min.getDay() === 0 || min.getDay() === 6) min.setDate(min.getDate() + 1);
+        var max = new Date(); max.setDate(max.getDate() + 90);
+        dateInput.min = isoDate(min);
+        dateInput.max = isoDate(max);
+        dateInput.addEventListener('change', function () {
+          var v = dateInput.value;
+          var day = v ? new Date(v + 'T12:00:00').getDay() : 1;
+          var bad = day === 0 || day === 6;
+          dateInput.setCustomValidity(bad ? 'Please choose a weekday (Monday to Friday).' : '');
+          if (dateHint) {
+            dateHint.textContent = bad ? 'That date is a weekend. Please choose Monday to Friday.' : 'Monday to Friday, Lagos time. A principal will confirm the slot with you.';
+            dateHint.className = dateHint.className.replace(/text-\S+$/, '') + (bad ? 'text-projectile-coral' : 'text-light-on-surface-variant');
+          }
+          if (bad) dateInput.reportValidity();
+        });
+      }
+
+      // ---------- Submit: only after Ask Projectile ----------
+      var submitBtn = document.getElementById('submit-btn');
+      var submitHint = document.getElementById('submit-hint');
+      var submitLabel = document.getElementById('submit-label');
+      var submitError = document.getElementById('submit-error');
+      function unlockSubmit() {
+        if (submitBtn) submitBtn.disabled = false;
+        if (submitHint) submitHint.hidden = true;
+      }
+      function lockSubmit() {
+        if (submitBtn) submitBtn.disabled = true;
+        if (submitHint) submitHint.hidden = false;
+      }
+
+      var FIELD_NAMES = {
+        name: 'your name', company: 'company name', email: 'work email', whatsapp: 'WhatsApp number',
+        preferred_date: 'preferred date (a weekday after today)', preferred_time: 'preferred time'
+      };
+
+      function bookingMessage(d) {
+        var msg = 'Process Review request\n\nName: ' + d.name + '\nCompany: ' + d.company +
+          '\nWork email: ' + d.email + '\nWhatsApp: ' + d.whatsapp +
+          '\nPreferred time: ' + d.preferred_date + ' at ' + d.preferred_time + ' (Lagos time)' +
+          '\n\nProcesses hurting right now: ' + (d.pain_points.length ? d.pain_points.join('; ') : 'Not specified') +
+          '\n\nTheir need: ' + (d.need || 'Not described');
+        if (d.suggested_system) {
+          msg += '\n\nAsk Projectile suggested: ' + d.suggested_system +
+            (d.suggested_modules.length ? ' (' + d.suggested_modules.join(', ') + ')' : '') + '\n' + d.suggestion_summary;
+        }
+        return msg;
+      }
+
       if (form && confirmation) {
         form.addEventListener('submit', function (e) {
           e.preventDefault();
+          if (!lastSuggestion) { lockSubmit(); return; }
+          if (!form.reportValidity()) return;
           var val = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
-          var nameVal = val('founder-name');
-          var companyVal = val('company-name');
-          var hurts = selectedHurts();
-          var message = 'Process Review request\n\nName: ' + nameVal + '\nCompany: ' + companyVal +
-            '\nWork email: ' + val('work-email') + '\nWhatsApp: ' + val('whatsapp-number') +
-            '\n\nProcesses hurting right now: ' + (hurts.length ? hurts.join('; ') : 'Not specified') +
-            '\n\nTheir need: ' + (val('need-description') || 'Not described');
-          if (lastSuggestion) {
-            message += '\n\nAsk Projectile suggested: ' + lastSuggestion.product +
-              (lastSuggestion.modules && lastSuggestion.modules.length ? ' (' + lastSuggestion.modules.join(', ') + ')' : '') +
-              '\n' + lastSuggestion.summary;
-          }
+          var data = {
+            source: 'form',
+            name: val('founder-name'), company: val('company-name'),
+            email: val('work-email'), whatsapp: val('whatsapp-number'),
+            preferred_date: val('preferred-date'), preferred_time: val('preferred-time'),
+            pain_points: selectedHurts(), need: val('need-description'),
+            suggested_system: lastSuggestion.product, suggested_modules: lastSuggestion.modules || [],
+            suggestion_summary: lastSuggestion.summary || ''
+          };
+          var message = bookingMessage(data);
           var waLink = document.getElementById('whatsapp-link');
           if (waLink) waLink.href = 'https://wa.me/' + PROJECTILE_WHATSAPP + '?text=' + encodeURIComponent(message);
-          window.location.href = 'mailto:' + PROJECTILE_EMAIL + '?subject=' +
-            encodeURIComponent('Process Review request: ' + companyVal) + '&body=' + encodeURIComponent(message);
-          if (confirmationText && nameVal && companyVal) {
-            confirmationText.textContent =
-              'Thank you, ' + nameVal + '. Your email app should now open with your request for ' + companyVal +
-              '. Press send and we will reach out within one business day. Prefer WhatsApp? Use the button below.';
+          if (submitError) submitError.hidden = true;
+          submitBtn.disabled = true;
+          if (submitLabel) submitLabel.textContent = 'Booking...';
+
+          function done(text) {
+            if (confirmationText) confirmationText.textContent = text;
+            form.setAttribute('hidden', '');
+            confirmation.removeAttribute('hidden');
+            confirmation.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }
-          form.setAttribute('hidden', '');
-          confirmation.removeAttribute('hidden');
+          function fallback() {
+            // Booking service not reachable: open an email so the request is not lost.
+            window.location.href = 'mailto:' + PROJECTILE_EMAIL + '?subject=' +
+              encodeURIComponent('Process Review request: ' + data.company) + '&body=' + encodeURIComponent(message);
+            done('Thank you, ' + data.name + '. Your email app should now open with your request for ' + data.company +
+              '. Press send and we will reach out within one business day. Prefer WhatsApp? Use the button below.');
+          }
+
+          fetch('/api/book', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          }).then(function (res) {
+            return res.json().then(function (body) { return { status: res.status, body: body }; }, function () { return { status: res.status, body: {} }; });
+          }).then(function (r) {
+            if (r.body && r.body.ok) {
+              done('Thank you, ' + data.name + '. Your request is in (reference ' + r.body.reference + '). We have sent a confirmation to ' +
+                r.body.email + '. A principal will confirm ' + r.body.slot_label + ' with you within one business day.');
+            } else if (r.status === 400 && r.body && r.body.fields) {
+              submitError.textContent = 'Please check: ' + r.body.fields.map(function (f) { return FIELD_NAMES[f] || f; }).join(', ') + '.';
+              submitError.hidden = false;
+            } else if (r.status === 429 && r.body && r.body.error) {
+              submitError.textContent = r.body.error;
+              submitError.hidden = false;
+            } else {
+              fallback();
+            }
+          }).catch(fallback).then(function () {
+            submitBtn.disabled = false;
+            if (submitLabel) submitLabel.textContent = 'Book a Process Review';
+          });
         });
       }
 
@@ -169,6 +306,8 @@
           lastSuggestion = null;
           if (resultBox) resultBox.hidden = true;
           if (askLabel) askLabel.textContent = 'Ask Projectile';
+          lockSubmit();
+          refreshHurts();
           confirmation.setAttribute('hidden', '');
           form.removeAttribute('hidden');
         });

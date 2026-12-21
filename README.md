@@ -40,23 +40,37 @@ npx tailwindcss -c tailwind.config.js -i src/input.css -o assets/css/styles.css 
 
 Then commit the updated `assets/css/styles.css`.
 
-## Ask Projectile (AI suggestions)
+## Ask Projectile and bookings
 
-The booking form has an "Ask Projectile" button. It sends the visitor's description to `/api/ask`, which suggests where to start (Mod Ops Lite, or Mod Ops with 1 to 3 modules).
+Three server functions (Vercel: `api/`, Netlify: `netlify/functions/`, shared code in `lib/`):
 
-- Server code: `lib/ask-core.mjs`, exposed by `api/ask.mjs` (Vercel) and `netlify/functions/ask.mjs` (Netlify).
-- Providers are tried in order until one answers: Gemini, Groq, Gemini backup model, Groq backup model.
-- If the API cannot be reached at all, the page falls back to a simple keyword-based suggestion, so the button always responds.
+- `/api/ask`: the "Ask Projectile" button on the booking form. Suggests a starting system from the visitor's description. Booking is locked until this has run.
+- `/api/chat`: the floating Ask Projectile chat on every other page. Answers questions about Projectile from the site's own text (`lib/knowledge.mjs`) and collects booking details. The visitor presses "Confirm booking" to book.
+- `/api/book`: saves a booking from the form or the chat. Sends it to a Google Apps Script web app, which writes it to the Google Sheet, emails the client a confirmation and notifies projectilemodops@gmail.com.
 
-Environment variables (set them in the Vercel or Netlify project settings, never in the code):
+AI providers are tried in order until one answers: Gemini, Groq, then a backup model of each. If none can be reached, the form falls back to a keyword suggestion, the chat offers the booking page and WhatsApp, and a booking falls back to email or WhatsApp, so no request is lost.
+
+After editing page text, run `python3 scripts/build_knowledge.py` so the chat knows about the change.
+
+### Environment variables (Vercel and Netlify)
 
 | Variable | Required | Default |
 |---|---|---|
 | `GEMINI_API_KEY` | yes (or Groq) | |
 | `GROQ_API_KEY` | yes (or Gemini) | |
+| `BOOKING_WEBHOOK_URL` | for bookings | Apps Script web app URL |
+| `BOOKING_SECRET` | for bookings | printed by `setup()` in the Apps Script |
 | `GEMINI_MODEL` | no | `gemini-3.8-flash` |
 | `GEMINI_BACKUP_MODEL` | no | `gemini-3.5-flash-lite` |
 | `GROQ_MODEL` | no | `openai/gpt-oss-120b` |
 | `GROQ_BACKUP_MODEL` | no | `openai/gpt-oss-20b` |
 
-Netlify drag-and-drop deploys do not run functions. Connect the GitHub repository to Netlify (or use Vercel) for the AI to work.
+### Google Sheet setup
+
+1. Signed in as projectilemodops@gmail.com, create a Google Sheet called "Projectile bookings".
+2. Extensions > Apps Script. Replace the code with `google-apps-script/Code.gs` and save.
+3. Choose `setup` in the function menu and press Run. Approve the permissions. Copy the `BOOKING_SECRET` from the execution log.
+4. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone. Copy the web app URL.
+5. Add `BOOKING_WEBHOOK_URL` and `BOOKING_SECRET` on Vercel and Netlify, then redeploy both.
+
+If you change Code.gs later, use Deploy > Manage deployments > Edit > New version, so the URL stays the same.

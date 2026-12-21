@@ -114,55 +114,82 @@
                 </div>
               </div>
 
-              <fieldset class="flex flex-col gap-gutter-xs">
-                <legend data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface mb-gutter-xs">Which processes are hurting right now? <span class="text-light-on-surface-variant">(tick all that apply)</span></legend>
-                <div class="flex flex-wrap gap-2">
-                  <label class="cursor-pointer">
-                    <input type="checkbox" name="hurts" value="Leads and follow-ups slipping through the cracks" class="peer sr-only">
-                    <span class="inline-flex items-center px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface font-body text-body-sm text-light-on-surface transition-colors peer-checked:bg-projectile-teal peer-checked:border-projectile-teal peer-checked:text-on-projectile-teal peer-focus-visible:ring-2 peer-focus-visible:ring-projectile-coral hover:border-projectile-teal">Leads and follow-ups slipping through the cracks</span>
+              <div id="hurts-dropdown" class="relative flex flex-col gap-gutter-xs">
+                <span id="hurts-label" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Which processes are hurting right now?</span>
+                <div class="relative">
+                <button id="hurts-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="hurts-panel" aria-labelledby="hurts-label hurts-summary" class="flex items-center justify-between gap-2 w-full text-left px-3 py-2 border rounded border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+                  <span id="hurts-summary" class="truncate text-light-on-surface-variant">Select all that apply</span>
+                  <span class="material-symbols-outlined text-light-on-surface-variant shrink-0" aria-hidden="true">expand_more</span>
+                </button>
+                <div id="hurts-panel" hidden class="absolute left-0 right-0 top-full mt-1 z-30 max-h-80 overflow-y-auto rounded-lg border border-light-outline-variant bg-white px-1.5 pt-1.5 shadow-lg">
+                  <label class="flex items-start gap-3 px-3 py-2 rounded-md cursor-pointer hover:bg-light-surface-container">
+                    <input type="checkbox" name="hurts" value="Leads and follow-ups slipping through the cracks" class="mt-0.5 rounded-[4px] border-light-outline-variant text-projectile-teal focus:ring-projectile-teal">
+                    <span class="font-body text-body-sm text-light-on-surface">Leads and follow-ups slipping through the cracks</span>
                   </label>
-                  <label class="cursor-pointer">
-                    <input type="checkbox" name="hurts" value="Customer records spread across WhatsApp, Excel and notebooks" class="peer sr-only">
-                    <span class="inline-flex items-center px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface font-body text-body-sm text-light-on-surface transition-colors peer-checked:bg-projectile-teal peer-checked:border-projectile-teal peer-checked:text-on-projectile-teal peer-focus-visible:ring-2 peer-focus-visible:ring-projectile-coral hover:border-projectile-teal">Customer records spread across WhatsApp, Excel and notebooks</span>
+                  <label class="flex items-start gap-3 px-3 py-2 rounded-md cursor-pointer hover:bg-light-surface-container">
+                    <input type="checkbox" name="hurts" value="Customer records spread across WhatsApp, Excel and notebooks" class="mt-0.5 rounded-[4px] border-light-outline-variant text-projectile-teal focus:ring-projectile-teal">
+                    <span class="font-body text-body-sm text-light-on-surface">Customer records spread across WhatsApp, Excel and notebooks</span>
                   </label>
-                  <label class="cursor-pointer">
-                    <input type="checkbox" name="hurts" value="Slow approvals for spending and requests" class="peer sr-only">
-                    <span class="inline-flex items-center px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface font-body text-body-sm text-light-on-surface transition-colors peer-checked:bg-projectile-teal peer-checked:border-projectile-teal peer-checked:text-on-projectile-teal peer-focus-visible:ring-2 peer-focus-visible:ring-projectile-coral hover:border-projectile-teal">Slow approvals for spending and requests</span>
+                  <label class="flex items-start gap-3 px-3 py-2 rounded-md cursor-pointer hover:bg-light-surface-container">
+                    <input type="checkbox" name="hurts" value="Slow approvals for spending and requests" class="mt-0.5 rounded-[4px] border-light-outline-variant text-projectile-teal focus:ring-projectile-teal">
+                    <span class="font-body text-body-sm text-light-on-surface">Slow approvals for spending and requests</span>
                   </label>
-                  <label class="cursor-pointer">
-                    <input type="checkbox" name="hurts" value="Money leaking through untracked expenses or payments" class="peer sr-only">
-                    <span class="inline-flex items-center px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface font-body text-body-sm text-light-on-surface transition-colors peer-checked:bg-projectile-teal peer-checked:border-projectile-teal peer-checked:text-on-projectile-teal peer-focus-visible:ring-2 peer-focus-visible:ring-projectile-coral hover:border-projectile-teal">Money leaking through untracked expenses or payments</span>
+                  <label class="flex items-start gap-3 px-3 py-2 rounded-md cursor-pointer hover:bg-light-surface-container">
+                    <input type="checkbox" name="hurts" value="Money leaking through untracked expenses or payments" class="mt-0.5 rounded-[4px] border-light-outline-variant text-projectile-teal focus:ring-projectile-teal">
+                    <span class="font-body text-body-sm text-light-on-surface">Money leaking through untracked expenses or payments</span>
                   </label>
-                  <label class="cursor-pointer">
-                    <input type="checkbox" name="hurts" value="Staff records, leave and attendance" class="peer sr-only">
-                    <span class="inline-flex items-center px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface font-body text-body-sm text-light-on-surface transition-colors peer-checked:bg-projectile-teal peer-checked:border-projectile-teal peer-checked:text-on-projectile-teal peer-focus-visible:ring-2 peer-focus-visible:ring-projectile-coral hover:border-projectile-teal">Staff records, leave and attendance</span>
+                  <label class="flex items-start gap-3 px-3 py-2 rounded-md cursor-pointer hover:bg-light-surface-container">
+                    <input type="checkbox" name="hurts" value="Staff records, leave and attendance" class="mt-0.5 rounded-[4px] border-light-outline-variant text-projectile-teal focus:ring-projectile-teal">
+                    <span class="font-body text-body-sm text-light-on-surface">Staff records, leave and attendance</span>
                   </label>
-                  <label class="cursor-pointer">
-                    <input type="checkbox" name="hurts" value="Month-end reports that take days to put together" class="peer sr-only">
-                    <span class="inline-flex items-center px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface font-body text-body-sm text-light-on-surface transition-colors peer-checked:bg-projectile-teal peer-checked:border-projectile-teal peer-checked:text-on-projectile-teal peer-focus-visible:ring-2 peer-focus-visible:ring-projectile-coral hover:border-projectile-teal">Month-end reports that take days to put together</span>
+                  <label class="flex items-start gap-3 px-3 py-2 rounded-md cursor-pointer hover:bg-light-surface-container">
+                    <input type="checkbox" name="hurts" value="Month-end reports that take days to put together" class="mt-0.5 rounded-[4px] border-light-outline-variant text-projectile-teal focus:ring-projectile-teal">
+                    <span class="font-body text-body-sm text-light-on-surface">Month-end reports that take days to put together</span>
                   </label>
-                  <label class="cursor-pointer">
-                    <input type="checkbox" name="hurts" value="No single view of what is happening across the business" class="peer sr-only">
-                    <span class="inline-flex items-center px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface font-body text-body-sm text-light-on-surface transition-colors peer-checked:bg-projectile-teal peer-checked:border-projectile-teal peer-checked:text-on-projectile-teal peer-focus-visible:ring-2 peer-focus-visible:ring-projectile-coral hover:border-projectile-teal">No single view of what is happening across the business</span>
+                  <label class="flex items-start gap-3 px-3 py-2 rounded-md cursor-pointer hover:bg-light-surface-container">
+                    <input type="checkbox" name="hurts" value="No single view of what is happening across the business" class="mt-0.5 rounded-[4px] border-light-outline-variant text-projectile-teal focus:ring-projectile-teal">
+                    <span class="font-body text-body-sm text-light-on-surface">No single view of what is happening across the business</span>
                   </label>
-                  <label class="cursor-pointer">
-                    <input type="checkbox" name="hurts" value="Customer complaints and support requests" class="peer sr-only">
-                    <span class="inline-flex items-center px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface font-body text-body-sm text-light-on-surface transition-colors peer-checked:bg-projectile-teal peer-checked:border-projectile-teal peer-checked:text-on-projectile-teal peer-focus-visible:ring-2 peer-focus-visible:ring-projectile-coral hover:border-projectile-teal">Customer complaints and support requests</span>
+                  <label class="flex items-start gap-3 px-3 py-2 rounded-md cursor-pointer hover:bg-light-surface-container">
+                    <input type="checkbox" name="hurts" value="Customer complaints and support requests" class="mt-0.5 rounded-[4px] border-light-outline-variant text-projectile-teal focus:ring-projectile-teal">
+                    <span class="font-body text-body-sm text-light-on-surface">Customer complaints and support requests</span>
                   </label>
-                  <label class="cursor-pointer">
-                    <input type="checkbox" name="hurts" value="Stock, inventory or assets" class="peer sr-only">
-                    <span class="inline-flex items-center px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface font-body text-body-sm text-light-on-surface transition-colors peer-checked:bg-projectile-teal peer-checked:border-projectile-teal peer-checked:text-on-projectile-teal peer-focus-visible:ring-2 peer-focus-visible:ring-projectile-coral hover:border-projectile-teal">Stock, inventory or assets</span>
+                  <label class="flex items-start gap-3 px-3 py-2 rounded-md cursor-pointer hover:bg-light-surface-container">
+                    <input type="checkbox" name="hurts" value="Stock, inventory or assets" class="mt-0.5 rounded-[4px] border-light-outline-variant text-projectile-teal focus:ring-projectile-teal">
+                    <span class="font-body text-body-sm text-light-on-surface">Stock, inventory or assets</span>
                   </label>
-                  <label class="cursor-pointer">
-                    <input type="checkbox" name="hurts" value="Too many tools that don&#39;t talk to each other" class="peer sr-only">
-                    <span class="inline-flex items-center px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface font-body text-body-sm text-light-on-surface transition-colors peer-checked:bg-projectile-teal peer-checked:border-projectile-teal peer-checked:text-on-projectile-teal peer-focus-visible:ring-2 peer-focus-visible:ring-projectile-coral hover:border-projectile-teal">Too many tools that don&#39;t talk to each other</span>
+                  <label class="flex items-start gap-3 px-3 py-2 rounded-md cursor-pointer hover:bg-light-surface-container">
+                    <input type="checkbox" name="hurts" value="Too many tools that don&#39;t talk to each other" class="mt-0.5 rounded-[4px] border-light-outline-variant text-projectile-teal focus:ring-projectile-teal">
+                    <span class="font-body text-body-sm text-light-on-surface">Too many tools that don&#39;t talk to each other</span>
                   </label>
-                  <label class="cursor-pointer">
-                    <input type="checkbox" name="hurts" value="Something else" class="peer sr-only">
-                    <span class="inline-flex items-center px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface font-body text-body-sm text-light-on-surface transition-colors peer-checked:bg-projectile-teal peer-checked:border-projectile-teal peer-checked:text-on-projectile-teal peer-focus-visible:ring-2 peer-focus-visible:ring-projectile-coral hover:border-projectile-teal">Something else</span>
+                  <label class="flex items-start gap-3 px-3 py-2 rounded-md cursor-pointer hover:bg-light-surface-container">
+                    <input type="checkbox" name="hurts" value="Something else" class="mt-0.5 rounded-[4px] border-light-outline-variant text-projectile-teal focus:ring-projectile-teal">
+                    <span class="font-body text-body-sm text-light-on-surface">Something else</span>
                   </label>
+                  <div class="sticky bottom-0 bg-white py-1.5 border-t border-light-outline-variant flex justify-between items-center px-2">
+                    <span id="hurts-count" class="font-body text-body-sm text-light-on-surface-variant">None selected</span>
+                    <button id="hurts-done" type="button" class="px-3 py-1.5 rounded bg-projectile-teal text-on-projectile-teal font-label text-label-lg">Done</button>
+                  </div>
                 </div>
-              </fieldset>
+                </div>
+                <div id="hurts-chips" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="preferred-date" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Preferred date for our call</label>
+                  <input id="preferred-date" name="preferred_date" type="date" required class="rounded border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="preferred-time" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Preferred time</label>
+                  <select id="preferred-time" name="preferred_time" required class="rounded border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+                    <option value="" disabled selected>Choose a time</option>
+                    <option value="09:00">9:00 am</option><option value="10:00">10:00 am</option><option value="11:00">11:00 am</option><option value="12:00">12:00 pm</option>
+                    <option value="13:00">1:00 pm</option><option value="14:00">2:00 pm</option><option value="15:00">3:00 pm</option><option value="16:00">4:00 pm</option>
+                  </select>
+                </div>
+                <p id="date-hint" class="sm:col-span-2 -mt-2 font-body text-body-sm text-light-on-surface-variant">Monday to Friday, Lagos time. A principal will confirm the slot with you.</p>
+              </div>
 
               <div id="describe-need" class="flex flex-col gap-gutter-xs scroll-mt-28">
                 <label for="need-description" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Describe your need</label>
@@ -172,7 +199,7 @@
                     <span class="w-9 h-9 rounded-full bg-white flex items-center justify-center shrink-0"><img src="assets/img/emblem.svg" alt="" class="h-6 w-auto"></span>
                     <span id="ask-projectile-label">Ask Projectile</span>
                   </button>
-                  <p class="font-body text-body-sm text-light-on-surface-variant">Get an instant suggestion on where to start. It is included with your request.</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">See which system fits your business. You need this step before you can book.</p>
                 </div>
                 <div id="ask-projectile-result" hidden aria-live="polite" class="mt-gutter-sm rounded-lg border border-projectile-teal/30 bg-projectile-teal/5 p-gutter-md flex flex-col gap-2">
                   <div class="flex items-center gap-2">
@@ -188,10 +215,12 @@
                 <p id="ask-projectile-error" hidden class="font-body text-body-sm text-projectile-coral"></p>
               </div>
 
-              <button type="submit" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="mt-gutter-xs inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded bg-projectile-coral text-on-projectile-coral font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-secondary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-projectile-teal">
-                <span data-design-text-token="label-lg">Book a Process Review</span>
+              <button id="submit-btn" type="submit" disabled data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="mt-gutter-xs inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded bg-projectile-coral text-on-projectile-coral font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-secondary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-projectile-teal disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-projectile-coral">
+                <span id="submit-label" data-design-text-token="label-lg">Book a Process Review</span>
                 <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
               </button>
+              <p id="submit-hint" class="-mt-2 font-body text-body-sm text-light-on-surface-variant">Press Ask Projectile first. Once you see which system fits, you can book.</p>
+              <p id="submit-error" hidden class="-mt-2 font-body text-body-sm text-projectile-coral"></p>
             </form>
 
             <!-- Confirmation State -->
@@ -199,12 +228,12 @@
               <div class="w-12 h-12 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center">
                 <span class="material-symbols-outlined text-headline-md" aria-hidden="true">check_circle</span>
               </div>
-              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Process Review Requested</h3>
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Process Review requested</h3>
               <p id="confirmation-text" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
                 Thank you. Our team will reach out within one business day to schedule your 45-minute Process Review.
               </p>
               <a id="whatsapp-link" href="https://wa.me/2349071696358" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded bg-projectile-teal text-on-projectile-teal font-label text-label-lg hover:bg-primary-20">
-                <span data-design-text-token="label-lg">Send on WhatsApp instead</span>
+                <span data-design-text-token="label-lg">Message us on WhatsApp</span>
               </a>
               <button id="reset-form-btn" type="button" class="inline-flex items-center justify-center px-gutter-md py-2 rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-label text-label-lg hover:bg-light-surface-container">
                 <span data-design-text-token="label-lg">Submit Another Request</span>
