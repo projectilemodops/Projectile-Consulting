@@ -3,7 +3,7 @@
  *  npx tailwindcss@3 -c tailwind.config.js -i src/input.css -o assets/css/styles.css --minify
  */
 module.exports = {
-  content: ['./*.html', './assets/js/*.js', './scripts/*.mjs'],
+  content: ['./*.html', './assets/js/*.js', './scripts/*.mjs', './admin/*.html'],
   darkMode: 'class',
   theme: {
     extend: {

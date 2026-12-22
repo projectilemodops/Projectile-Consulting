@@ -85,3 +85,16 @@ Posts are Markdown files in `blog/posts/`. See `blog/README.md` for how to write
 - `.github/workflows/blog.yml` runs that script on GitHub whenever a post changes (and once a day for future-dated posts), then commits the pages so Vercel and Netlify publish them.
 - Posts with `draft: true` are skipped. To preview drafts locally: `BLOG_DRAFTS=1 node scripts/build-blog.mjs`.
 - After changing the header or footer in `index.html`, the blog rebuilds automatically.
+
+### Blog admin (/admin)
+
+A private page for writing posts without touching GitHub. Log in with the admin password, write, add pictures, and press Publish. The admin saves the post and pictures to this repository through the GitHub API; the blog workflow then builds the pages and Vercel and Netlify publish them.
+
+Environment variables (Vercel and Netlify, Production):
+
+| Variable | What it is |
+|---|---|
+| `ADMIN_PASSWORD` | The password for /admin. Use a long one. |
+| `BLOG_GITHUB_TOKEN` | A fine-grained GitHub token for this repository only, with Repository permissions → Contents: Read and write. |
+
+Server code: `lib/admin-core.mjs` (Vercel: `api/admin.mjs`, Netlify: `netlify/functions/admin.mjs`). Page: `admin/index.html` and `assets/js/admin.js`. Sessions last 12 hours. Changing the password logs everyone out.

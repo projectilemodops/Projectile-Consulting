@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Blog admin | Projectile Consulting</title>
+  <link rel="icon" href="../assets/img/emblem.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body class="bg-light-surface-container min-h-screen font-body text-light-on-surface">
+
+  <header class="bg-projectile-teal text-on-projectile-teal">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-3">
+      <span class="w-9 h-9 rounded-full bg-white flex items-center justify-center shrink-0"><img src="../assets/img/emblem.svg" alt="" class="h-6 w-auto"></span>
+      <div class="flex-1 min-w-0">
+        <div class="font-headline text-[18px] font-semibold leading-tight">Projectile blog admin</div>
+        <div class="text-[12px] opacity-80">Write, edit and publish articles</div>
+      </div>
+      <a href="../blog/index.html" target="_blank" rel="noopener" class="hidden sm:inline text-[14px] underline opacity-90 hover:opacity-100">View blog</a>
+      <button id="logout-btn" type="button" hidden class="text-[14px] px-3 py-1.5 rounded border border-white/40 hover:bg-white/10">Log out</button>
+    </div>
+  </header>
+
+  <div id="flash" hidden role="status" class="max-w-6xl mx-auto px-4 sm:px-6 mt-4">
+    <div class="rounded-lg px-4 py-3 text-[15px] flex items-start gap-3">
+      <p id="flash-text" class="flex-1"></p>
+      <button id="flash-close" type="button" class="text-[20px] leading-none opacity-70 hover:opacity-100" aria-label="Dismiss">&times;</button>
+    </div>
+  </div>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+
+    <!-- Login -->
+    <section id="view-login" hidden class="max-w-sm mx-auto mt-10 bg-white rounded-xl border border-light-outline-variant p-6 shadow-sm">
+      <h1 class="font-headline text-[22px] font-semibold">Log in</h1>
+      <p class="text-[14px] text-light-on-surface-variant mt-1">Enter the admin password to manage blog posts.</p>
+      <form id="login-form" class="mt-5 flex flex-col gap-3">
+        <label for="password" class="text-[14px] font-medium">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required class="rounded border-light-outline-variant focus:border-projectile-teal focus:ring-projectile-teal">
+        <p id="login-error" hidden class="text-[14px] text-coral-text"></p>
+        <button type="submit" class="mt-1 py-2.5 rounded bg-projectile-coral text-on-projectile-coral font-label text-label-lg disabled:opacity-60">Log in</button>
+      </form>
+    </section>
+
+    <!-- Post list -->
+    <section id="view-list" hidden>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h1 class="font-headline text-[26px] font-semibold">Posts</h1>
+        <div class="flex gap-2">
+          <button id="refresh-btn" type="button" class="px-3 py-2 rounded border border-light-outline-variant bg-white text-[14px] hover:border-projectile-teal">Refresh</button>
+          <button id="new-btn" type="button" class="px-4 py-2 rounded bg-projectile-coral text-on-projectile-coral font-label text-label-lg">+ New post</button>
+        </div>
+      </div>
+      <p class="text-[14px] text-light-on-surface-variant mt-1">Published posts appear on the blog about 2 to 3 minutes after you save.</p>
+      <div id="post-list" class="mt-5 flex flex-col gap-3"></div>
+      <p id="list-empty" hidden class="mt-8 text-center text-light-on-surface-variant">No posts yet. Press "New post" to write your first one.</p>
+      <p id="list-loading" hidden class="mt-8 text-center text-light-on-surface-variant">Loading posts...</p>
+    </section>
+
+    <!-- Editor -->
+    <section id="view-editor" hidden>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button id="back-btn" type="button" class="text-[15px] text-projectile-teal hover:underline">&larr; All posts</button>
+        <span id="editor-status" class="text-[13px] px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant"></span>
+      </div>
+
+      <form id="editor-form" class="mt-4 grid grid-cols-1 lg:grid-cols-[1fr,320px] gap-6">
+        <div class="flex flex-col gap-4 min-w-0">
+          <div class="bg-white rounded-xl border border-light-outline-variant p-4 sm:p-5 flex flex-col gap-4">
+            <div class="flex flex-col gap-1.5">
+              <label for="f-title" class="text-[14px] font-medium">Title</label>
+              <input id="f-title" required maxlength="160" placeholder="Write a clear headline" class="font-headline text-[20px] rounded border-light-outline-variant focus:border-projectile-teal focus:ring-projectile-teal">
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="f-summary" class="text-[14px] font-medium">Summary <span class="font-normal text-light-on-surface-variant">(shown on the blog page and when shared)</span></label>
+              <textarea id="f-summary" rows="2" maxlength="400" placeholder="One or two sentences about the article" class="rounded border-light-outline-variant focus:border-projectile-teal focus:ring-projectile-teal"></textarea>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-light-outline-variant overflow-hidden">
+            <div class="flex flex-wrap items-center gap-1 px-2 py-2 border-b border-light-outline-variant bg-light-surface">
+              <div role="tablist" class="flex mr-2 rounded border border-light-outline-variant overflow-hidden">
+                <button type="button" id="tab-write" class="px-3 py-1.5 text-[14px] font-medium bg-projectile-teal text-on-projectile-teal">Write</button>
+                <button type="button" id="tab-preview" class="px-3 py-1.5 text-[14px] font-medium bg-white">Preview</button>
+              </div>
+              <div id="toolbar" class="flex flex-wrap gap-1">
+                <button type="button" data-md="h2" title="Section heading" class="tb">Heading</button>
+                <button type="button" data-md="h3" title="Smaller heading" class="tb">Subheading</button>
+                <button type="button" data-md="bold" title="Bold" class="tb font-bold">B</button>
+                <button type="button" data-md="italic" title="Italic" class="tb italic">I</button>
+                <button type="button" data-md="ul" title="Bullet list" class="tb">&bull; List</button>
+                <button type="button" data-md="ol" title="Numbered list" class="tb">1. List</button>
+                <button type="button" data-md="quote" title="Highlighted quote" class="tb">Quote</button>
+                <button type="button" data-md="link" title="Link" class="tb">Link</button>
+                <button type="button" data-md="image" title="Insert a picture" class="tb">Picture</button>
+              </div>
+            </div>
+            <label for="f-body" class="sr-only">Article</label>
+            <textarea id="f-body" rows="22" placeholder="Start writing. Leave a blank line between paragraphs. Use the buttons above for headings, bold text, lists, links and pictures." class="w-full border-0 focus:ring-0 font-body text-[16px] leading-relaxed p-4 sm:p-5 resize-y"></textarea>
+            <div id="preview" hidden class="p-4 sm:p-6 min-h-[420px]">
+              <h1 id="pv-title" class="font-headline text-[30px] font-semibold leading-tight"></h1>
+              <p id="pv-summary" class="text-[18px] text-light-on-surface-variant mt-2"></p>
+              <div id="pv-body" class="blog-prose mt-6"></div>
+            </div>
+            <input id="body-image-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+          </div>
+        </div>
+
+        <aside class="flex flex-col gap-4">
+          <div class="bg-white rounded-xl border border-light-outline-variant p-4 flex flex-col gap-3">
+            <button type="submit" id="publish-btn" class="py-2.5 rounded bg-projectile-coral text-on-projectile-coral font-label text-label-lg disabled:opacity-60">Publish</button>
+            <button type="button" id="draft-btn" class="py-2.5 rounded border border-light-outline-variant bg-white font-label text-label-lg hover:border-projectile-teal disabled:opacity-60">Save as draft</button>
+            <p id="editor-error" hidden class="text-[14px] text-coral-text"></p>
+            <a id="view-live" hidden target="_blank" rel="noopener" class="text-[14px] text-projectile-teal underline">Open the live article</a>
+            <button type="button" id="delete-btn" hidden class="text-[14px] text-coral-text hover:underline self-start">Delete this post</button>
+          </div>
+
+          <div class="bg-white rounded-xl border border-light-outline-variant p-4 flex flex-col gap-3">
+            <div class="flex flex-col gap-1.5">
+              <label for="f-date" class="text-[14px] font-medium">Publish date</label>
+              <input id="f-date" type="date" required class="rounded border-light-outline-variant focus:border-projectile-teal focus:ring-projectile-teal">
+              <p class="text-[12px] text-light-on-surface-variant">A future date makes the post appear on that day.</p>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="f-tags" class="text-[14px] font-medium">Tags</label>
+              <input id="f-tags" placeholder="Operations, Sales" class="rounded border-light-outline-variant focus:border-projectile-teal focus:ring-projectile-teal">
+              <p class="text-[12px] text-light-on-surface-variant">Separate with commas.</p>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="f-author" class="text-[14px] font-medium">Author</label>
+              <input id="f-author" placeholder="Projectile Consulting" class="rounded border-light-outline-variant focus:border-projectile-teal focus:ring-projectile-teal">
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-light-outline-variant p-4 flex flex-col gap-3">
+            <span class="text-[14px] font-medium">Cover picture</span>
+            <div id="cover-box" class="aspect-[16/9] rounded-lg overflow-hidden bg-projectile-teal flex items-center justify-center">
+              <img id="cover-img" alt="" hidden class="w-full h-full object-cover">
+              <img id="cover-default" src="../assets/img/emblem.svg" alt="" class="h-12 w-auto bg-white rounded-full p-2">
+            </div>
+            <div class="flex gap-2">
+              <button type="button" id="cover-btn" class="flex-1 py-2 rounded border border-light-outline-variant text-[14px] hover:border-projectile-teal">Upload picture</button>
+              <button type="button" id="cover-remove" hidden class="py-2 px-3 rounded border border-light-outline-variant text-[14px] hover:border-projectile-coral">Remove</button>
+            </div>
+            <input id="cover-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <label for="f-cover-alt" class="text-[13px] text-light-on-surface-variant">Describe the picture (for screen readers)</label>
+            <input id="f-cover-alt" maxlength="200" class="rounded border-light-outline-variant text-[14px] focus:border-projectile-teal focus:ring-projectile-teal">
+            <p class="text-[12px] text-light-on-surface-variant">No picture? The Projectile emblem on teal is used.</p>
+          </div>
+        </aside>
+      </form>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked@15/marked.min.js"></script>
+  <script src="../assets/js/admin.js"></script>
+</body>
+</html>
