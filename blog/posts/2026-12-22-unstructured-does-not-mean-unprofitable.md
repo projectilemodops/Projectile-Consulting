@@ -1,10 +1,12 @@
 ---
-title: Unstructured does not mean unprofitable
+title: "Unstructured does not mean unprofitable"
 date: 2026-12-22
-summary: Many Nigerian businesses are called "unstructured" because their processes live in WhatsApp, notebooks and people's heads. That label hides the fact that those processes often make good money.
-author: Projectile Consulting
+summary: "Many Nigerian businesses are called \"unstructured\" because their processes live in WhatsApp, notebooks and people's heads. That label hides the fact that those processes often make good money."
+author: "Projectile Consulting"
 tags: Operations, Business systems
-draft: true
+cover: 
+cover_alt: ""
+draft: false
 ---
 
 There is a quiet assumption in a lot of business advice: if a company is "unstructured", it must be struggling. No proper software, no neat org chart, no documented process, so it must be leaving money on the table.
