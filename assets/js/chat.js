@@ -72,6 +72,7 @@
   composer.appendChild(input); composer.appendChild(send);
 
   panel.appendChild(head); panel.appendChild(list); panel.appendChild(starters); panel.appendChild(composer);
+  panel.appendChild(el('p', 'px-3 pb-2 bg-white font-body text-[12px] text-light-on-surface-variant shrink-0', 'AI services process your messages. Please do not share confidential information.'));
   document.body.appendChild(panel);
 
   // ---------- rendering ----------
