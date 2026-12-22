@@ -48,7 +48,7 @@ Three server functions (Vercel: `api/`, Netlify: `netlify/functions/`, shared co
 - `/api/chat`: the floating Ask Projectile chat on every other page. Answers questions about Projectile from the site's own text (`lib/knowledge.mjs`) and collects booking details. The visitor presses "Confirm booking" to book.
 - `/api/book`: saves a booking from the form or the chat. Sends it to a Google Apps Script web app, which writes it to the Google Sheet, emails the client a confirmation and notifies projectilemodops@gmail.com.
 
-AI providers are tried in order until one answers: Gemini, Groq, then a backup model of each. If none can be reached, the form falls back to a keyword suggestion, the chat offers the booking page and WhatsApp, and a booking that cannot be saved keeps the form filled in and offers WhatsApp.
+AI providers are tried in order until one answers: Groq, Gemini, then a backup model of each. If none can be reached, the form falls back to a keyword suggestion, the chat offers the booking page and WhatsApp, and a booking that cannot be saved keeps the form filled in and offers WhatsApp.
 
 After editing page text, run `python3 scripts/build_knowledge.py` so the chat knows about the change.
 
@@ -60,8 +60,8 @@ After editing page text, run `python3 scripts/build_knowledge.py` so the chat kn
 | `GROQ_API_KEY` | yes (or Gemini) | |
 | `BOOKING_WEBHOOK_URL` | for bookings | Apps Script web app URL |
 | `BOOKING_SECRET` | for bookings | printed by `setup()` in the Apps Script |
-| `GEMINI_MODEL` | no | `gemini-3.8-flash` |
-| `GEMINI_BACKUP_MODEL` | no | `gemini-3.5-flash-lite` |
+| `GEMINI_MODEL` | no | `gemini-3.5-flash-lite` |
+| `GEMINI_BACKUP_MODEL` | no | `gemini-3.8-flash` |
 | `GROQ_MODEL` | no | `openai/gpt-oss-120b` |
 | `GROQ_BACKUP_MODEL` | no | `openai/gpt-oss-20b` |
 
