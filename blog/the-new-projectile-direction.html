@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The New Projectile Direction | Projectile Consulting</title>
+  <meta name="description" content="When I set out to build Mod Ops, I was clear about the vision. I wanted to create a modular operations system that worked like the big, well-established ERPs, and use it to help Nigerian businesses and startups standardise their processes.">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/emblem.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <meta property="og:title" content="The New Projectile Direction">
+  <meta property="og:description" content="When I set out to build Mod Ops, I was clear about the vision. I wanted to create a modular operations system that worked like the big, well-established ERPs, and use it to help Nigerian businesses and startups standardise their processes.">
+  <meta property="og:type" content="article">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-projectile-coral selection:text-on-projectile-coral">
+
+  <!-- Sticky Site Header -->
+  <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-page-margin h-20 flex items-center justify-between gap-gutter-lg">
+      <!-- Brand Mark -->
+      <a href="../index.html" class="flex items-center gap-gutter-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-projectile-teal rounded">
+        <img src="../assets/img/emblem.svg" alt="Projectile Consulting emblem" class="h-10 w-auto">
+        <div class="flex flex-col leading-none">
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-projectile-teal tracking-tight leading-none">PROJECTILE</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant tracking-widest uppercase">CONSULTING</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-lg xl:gap-gutter-xl whitespace-nowrap">
+        <a href="../what-we-build.html" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">What We Build</a>
+        <a href="../who-we-serve.html" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Who We Serve</a>
+        <a href="../how-we-work.html" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">How We Work</a>
+        <a href="../case-studies.html" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Case Studies</a>
+        <a href="../our-story.html" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Our Story</a>
+        <a href="../blog/index.html" aria-current="page" data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary border-b-2 border-projectile-coral py-1">Blog</a>
+      </nav>
+
+      <!-- Header CTA + Mobile Menu Toggle -->
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../book-a-review.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-projectile-coral text-on-projectile-coral font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-secondary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-projectile-teal">
+          <span data-design-text-token="label-lg">Book a Process Review</span>
+        </a>
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-light-outline-variant bg-light-surface text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" hidden class="lg:hidden border-t border-light-outline-variant bg-light-surface px-page-margin py-gutter-lg">
+      <nav aria-label="Mobile" class="flex flex-col gap-gutter-md">
+        <a href="../what-we-build.html" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface hover:text-light-primary">What We Build</a>
+        <a href="../who-we-serve.html" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface hover:text-light-primary">Who We Serve</a>
+        <a href="../how-we-work.html" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface hover:text-light-primary">How We Work</a>
+        <a href="../case-studies.html" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface hover:text-light-primary">Case Studies</a>
+        <a href="../our-story.html" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface hover:text-light-primary">Our Story</a>
+        <a href="../blog/index.html" aria-current="page" data-design-text-token="body-md" class="font-body text-body-md text-light-primary font-semibold">Blog</a>
+        <a href="../book-a-review.html" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-projectile-coral text-on-projectile-coral font-label text-label-lg">
+          <span data-design-text-token="label-lg">Book a Process Review</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  
+  <main id="top">
+    <article>
+      <header class="bg-light-primary-container border-b border-light-outline-variant">
+        <div class="max-w-3xl mx-auto px-page-margin pt-gutter-xl pb-section">
+          <a href="index.html" class="inline-flex items-center gap-1 font-label text-label-lg text-light-primary hover:underline">← All articles</a>
+          <div class="flex flex-wrap gap-2 mt-gutter-md"><span class="inline-flex px-2.5 py-0.5 rounded-full bg-projectile-teal/10 text-projectile-teal font-label text-label-md">Operations</span><span class="inline-flex px-2.5 py-0.5 rounded-full bg-projectile-teal/10 text-projectile-teal font-label text-label-md">Business systems</span></div>
+          <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-primary-container mt-gutter-sm text-balance">The New Projectile Direction</h1>
+          <p class="font-body text-body-lg text-light-on-surface-variant mt-gutter-sm">When I set out to build Mod Ops, I was clear about the vision. I wanted to create a modular operations system that worked like the big, well-established ERPs, and use it to help Nigerian businesses and startups standardise their processes.</p>
+          <div class="flex flex-wrap items-center gap-2 mt-gutter-md font-label text-label-md text-light-on-surface-variant">
+            <span>Projectile Consulting</span><span aria-hidden="true">·</span><time datetime="2026-12-22">22 December 2026</time><span aria-hidden="true">·</span><span>2 min read</span>
+          </div>
+        </div>
+      </header>
+      <div class="max-w-4xl mx-auto px-page-margin -mt-gutter-lg"><img src="images/2026-12-22-1-7895e7.jpg" alt="The New Projectile Direction" class="w-full rounded-xl aspect-[16/9] border border-light-outline-variant object-cover" loading="lazy"></div>
+      <div class="max-w-3xl mx-auto px-page-margin py-section">
+        <div class="blog-prose">
+<p>I had a list of everything I thought was wrong with how these businesses ran. WhatsApp groups instead of workflows. Notebooks instead of dashboards. Approvals by phone call. I called them manual processes, and I saw my job as replacing them.</p>
+<p>What I missed was simple, and it took me a while to see it.</p>
+<blockquote>
+<p>Those manual processes were the reason the businesses were profitable.</p>
+</blockquote>
+<p>The sales team that tracked leads in a WhatsApp group was closing deals. The finance officer who approved payments from a notebook knew exactly who could sign for what. The front desk that logged visitors by hand had worked out, over years, who should see whom and when. None of it looked modern. All of it had been tested by real customers and real money.</p>
+<p>So the problem was never that these businesses lacked digital processes, or that their manual processes were failing. The problem was that the processes that had succeeded could not fit into the ERP systems on offer. Those systems were designed somewhere else, around someone else&#39;s idea of how a business should run.</p>
+<p>For a growing Nigerian business, becoming a &quot;global brand&quot; seemed to mean forcing a model that works into a system that doesn&#39;t reflect its daily reality. Change your approval chain to match the software. Rename your departments. Retrain everyone. Pay every year for the privilege.</p>
+<p>That&#39;s when I changed the approach.</p>
+<p>Instead of asking businesses to fit the system, we build the system to fit the business. We sit with each team, learn how the work actually moves, respect what has already worked, and turn it into something faster, clearer and on record. If your approval has five steps, the system has five. If it has two, it has two. When your process changes, the system changes with it.</p>
+<p>That&#39;s what Projectile Consulting does today. We build customised operating systems that start from where a business is, not from a template, and the business owns what we build.</p>
+<p>Startup, SME or a company trading for thirty years: your process got you here. It deserves a system built around it. The first step is a conversation about how the work gets done today. <a href="../book-a-review.html">Book a free Process Review</a> and we&#39;ll show you where to start.</p>
+
+        </div>
+        <aside class="mt-section rounded-xl bg-projectile-teal text-on-projectile-teal p-gutter-xl flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-lg">
+          <div>
+            <h2 class="font-headline text-headline-sm">Want a system built around how your business works?</h2>
+            <p class="font-body text-body-sm opacity-90 mt-gutter-xs">Book a free 45-minute Process Review, or tell Ask Projectile how the work gets done today.</p>
+          </div>
+          <a href="../book-a-review.html" class="inline-flex shrink-0 items-center justify-center px-gutter-lg py-3 rounded bg-projectile-coral text-on-projectile-coral font-label text-label-lg hover:bg-light-secondary-container">Book a Process Review</a>
+        </aside>
+      </div>
+    </article>
+    <section class="border-t border-light-outline-variant bg-light-surface-container">
+      <div class="max-w-7xl mx-auto px-page-margin py-section">
+        <h2 class="font-headline text-headline-sm text-light-on-surface mb-gutter-lg">More from the blog</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
+          <article class="group rounded-xl overflow-hidden bg-light-surface border border-light-outline-variant flex flex-col transition-shadow hover:shadow-lg">
+            <a href="unstructured-does-not-mean-unprofitable.html" class="flex flex-col h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-projectile-coral rounded-xl">
+              <div class="w-full aspect-[16/9] bg-projectile-teal flex items-center justify-center" aria-hidden="true">
+              <img src="../assets/img/emblem.svg" alt="" class="h-14 w-auto opacity-90 bg-white rounded-full p-2.5">
+            </div>
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm flex-1">
+                <div class="flex flex-wrap items-center gap-2 font-label text-label-md text-light-on-surface-variant">
+                  <time datetime="2026-12-22">22 December 2026</time><span aria-hidden="true">·</span><span>3 min read</span>
+                </div>
+                <h2 class="font-headline text-headline-sm text-light-on-surface group-hover:text-projectile-teal">Unstructured does not mean unprofitable</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant flex-1">Many Nigerian businesses are called &quot;unstructured&quot; because their processes live in WhatsApp, notebooks and people's heads. That label hides the fact that those processes often make good money.</p>
+                <span class="font-label text-label-lg text-coral-text">Read the article →</span>
+              </div>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="bg-light-inverse-surface text-light-inverse-on-surface border-t border-primary-20">
+    <div class="max-w-7xl mx-auto px-page-margin py-section flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-xl">
+      <div class="flex flex-col gap-gutter-sm max-w-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="p-1.5 rounded bg-light-surface flex items-center justify-center">
+            <img src="../assets/img/emblem.svg" alt="Projectile Consulting emblem" class="h-8 w-auto">
+          </div>
+          <div class="flex flex-col leading-none">
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-inverse-on-surface tracking-tight leading-none">PROJECTILE</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary-90 tracking-widest uppercase">CONSULTING</span>
+          </div>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-primary-90">
+          We turn the way your business already works into the software it runs on.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-gutter-xl">
+        <a href="../what-we-build.html" data-design-text-token="body-sm" class="font-body text-body-sm text-primary-90 hover:text-light-inverse-on-surface">What We Build</a>
+        <a href="../who-we-serve.html" data-design-text-token="body-sm" class="font-body text-body-sm text-primary-90 hover:text-light-inverse-on-surface">Who We Serve</a>
+        <a href="../how-we-work.html" data-design-text-token="body-sm" class="font-body text-body-sm text-primary-90 hover:text-light-inverse-on-surface">How We Work</a>
+        <a href="../case-studies.html" data-design-text-token="body-sm" class="font-body text-body-sm text-primary-90 hover:text-light-inverse-on-surface">Case Studies</a>
+        <a href="../our-story.html" data-design-text-token="body-sm" class="font-body text-body-sm text-primary-90 hover:text-light-inverse-on-surface">Our Story</a>
+        <a href="../blog/index.html" data-design-text-token="body-sm" class="font-body text-body-sm text-primary-90 hover:text-light-inverse-on-surface">Blog</a>
+        <a href="../book-a-review.html" data-design-text-token="body-sm" class="font-body text-body-sm text-projectile-coral hover:underline">Book a Process Review</a>
+      </div>
+    </div>
+    <div class="border-t border-primary-20">
+      <div class="max-w-7xl mx-auto px-page-margin py-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-primary-90">© 2026 Projectile Consulting. All rights reserved.</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-primary-90">Nigeria &amp; Africa · Custom Business Systems</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/chat.js"></script>
+  <a id="ask-projectile-fab" href="../book-a-review.html#describe-need" aria-label="Ask Projectile: describe your need and get a suggestion" class="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-full bg-projectile-teal text-on-projectile-teal font-label text-label-lg shadow-lg shadow-black/20 transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-projectile-coral">
+    <span class="w-9 h-9 rounded-full bg-white flex items-center justify-center shrink-0"><img src="../assets/img/emblem.svg" alt="" class="h-6 w-auto"></span>
+    <span>Ask Projectile</span>
+  </a>
+</body>
+</html>
