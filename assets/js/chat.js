@@ -1,6 +1,9 @@
 // Ask Projectile chat. Opens from the floating button on every page except the booking page.
 // Talks to /api/chat, and books a Process Review through /api/book once the visitor confirms.
 (function () {
+  // Works from any folder depth (for example /blog/): paths are built from where this script lives.
+  var SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
+  var BASE = SCRIPT_SRC ? SCRIPT_SRC.replace(/assets\/js\/chat\.js.*$/, '') : '';
   function init() {
   var WHATSAPP = '2349071696358';
   var STORE_KEY = 'ask-projectile-chat-v1';
@@ -41,7 +44,7 @@
 
   var head = el('div', 'flex items-center gap-3 px-4 py-3 bg-projectile-teal text-on-projectile-teal shrink-0');
   var logo = el('span', 'w-10 h-10 rounded-full bg-white flex items-center justify-center shrink-0');
-  var img = el('img', 'h-7 w-auto'); img.src = 'assets/img/emblem.svg'; img.alt = '';
+  var img = el('img', 'h-7 w-auto'); img.src = BASE + 'assets/img/emblem.svg'; img.alt = '';
   logo.appendChild(img);
   var titles = el('div', 'flex-1 min-w-0');
   titles.appendChild(el('div', 'font-headline text-[17px] font-semibold leading-tight', 'Ask Projectile'));
@@ -108,7 +111,7 @@
   function bookingCard(p) {
     var card = el('div', 'bg-white border-2 border-projectile-teal rounded-2xl p-4 flex flex-col gap-3');
     var top = el('div', 'flex items-center gap-2');
-    var i2 = el('img', 'h-5 w-auto'); i2.src = 'assets/img/emblem.svg'; i2.alt = '';
+    var i2 = el('img', 'h-5 w-auto'); i2.src = BASE + 'assets/img/emblem.svg'; i2.alt = '';
     top.appendChild(i2);
     top.appendChild(el('span', 'font-label text-label-md uppercase tracking-wide text-projectile-teal', 'Confirm your Process Review'));
     card.appendChild(top);
@@ -185,7 +188,7 @@
       role: 'assistant', local: true,
       content: "Sorry, I can't answer right now. You can book a Process Review on the booking page, or message the team on WhatsApp.",
       actions: [
-        { label: 'Book a Process Review', href: 'book-a-review.html' },
+        { label: 'Book a Process Review', href: BASE + 'book-a-review.html' },
         { label: 'WhatsApp us', href: 'https://wa.me/' + WHATSAPP }
       ]
     });

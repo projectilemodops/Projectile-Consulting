@@ -1,0 +1,44 @@
+name: Build blog
+
+# Rebuilds the blog pages whenever a post is added, edited or deleted,
+# then commits them so Vercel and Netlify publish the update.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'blog/posts/**'
+      - 'blog/images/**'
+      - 'scripts/build-blog.mjs'
+      - 'index.html'
+  schedule:
+    - cron: '15 5 * * *'   # daily at 6:15 Lagos time, so future-dated posts appear on their date
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: blog-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci --no-audit --no-fund
+      - run: node scripts/build-blog.mjs
+      - name: Commit the built pages
+        run: |
+          git config user.name "projectile-blog-bot"
+          git config user.email "projectile-blog-bot@users.noreply.github.com"
+          git add blog
+          if git diff --cached --quiet; then
+            echo "Blog pages already up to date."
+          else
+            git commit -m "Publish blog update"
+            git push
+          fi

@@ -1,0 +1,11 @@
+{
+  "name": "projectile-consulting",
+  "private": true,
+  "description": "Projectile Consulting website",
+  "scripts": {
+    "build:blog": "node scripts/build-blog.mjs"
+  },
+  "dependencies": {
+    "marked": "^15.0.0"
+  }
+}

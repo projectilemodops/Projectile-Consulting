@@ -76,3 +76,12 @@ After editing page text, run `python3 scripts/build_knowledge.py` so the chat kn
 To check the setup, open `/api/book` on the live site (for example https://projectile-consulting.vercel.app/api/book). It should say `"ready": true`.
 
 If you change Code.gs later, use Deploy > Manage deployments > Edit > New version, so the URL stays the same.
+
+## Blog
+
+Posts are Markdown files in `blog/posts/`. See `blog/README.md` for how to write one on GitHub.
+
+- `scripts/build-blog.mjs` turns them into `blog/index.html` and one page per post, using the header and footer from `index.html`.
+- `.github/workflows/blog.yml` runs that script on GitHub whenever a post changes (and once a day for future-dated posts), then commits the pages so Vercel and Netlify publish them.
+- Posts with `draft: true` are skipped. To preview drafts locally: `BLOG_DRAFTS=1 node scripts/build-blog.mjs`.
+- After changing the header or footer in `index.html`, the blog rebuilds automatically.
