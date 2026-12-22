@@ -40,11 +40,11 @@
           m.words.forEach(function (w) { if (t.indexOf(w) !== -1) n++; });
           return { name: m.name, n: n };
         }).filter(function (m) { return m.n > 0; }).sort(function (x, y) { return y.n - x.n; });
-        var small = /\b(agent|realtor|freelance|just me|small sales team|solo|myself)\b/.test(t);
+        var small = /\b(salesperson|sales rep|freelance|just me|small sales team|small team|solo|myself)\b/.test(t);
         if (small && scored.length && scored[0].name === 'Revenue' && scored.length <= 2) {
           return {
             product: 'Mod Ops Lite', modules: [],
-            summary: 'A ready-made pipeline for your leads, follow-ups and commissions.',
+            summary: 'A ready-made sales system for your leads, follow-ups and commissions.',
             why: 'From what you described, the main need is keeping track of leads and following up on time. Mod Ops Lite covers that and can grow into a fuller system later.',
             first_step: 'In the Process Review we would look at where your leads come from and how you follow up today.'
           };
@@ -342,7 +342,7 @@
           summary: 'Aligning brand, marketing, and sales operations for an external client—directing the CRM and web build around how their sales team already closes deals.',
           m1Val: '1', m1Lbl: 'Unified sales pipeline',
           m2Val: '100%', m2Lbl: 'Client-owned system',
-          m3Val: '₦0', m3Lbl: 'Dollar licence lock-in',
+          m3Val: '₦0', m3Lbl: 'Licence lock-in',
           contextTitle: 'The starting point: disconnected marketing leads and manual follow-ups.',
           before: ['Enquiries from campaigns, referrals and the CEO\'s podcast landed in different places.',
             'Follow-ups depended on individual sales reps remembering to call back.',
@@ -354,8 +354,8 @@
           contextBody: 'Inbound interest from digital campaigns and direct referrals was landing in separate sheets with no unified tracking between marketing, sales reps, and leadership.'
         },
         lite: {
-          headline: 'Replacing WhatsApp lead chaos with <span class="text-projectile-coral">Mod Ops Lite.</span>',
-          summary: 'Giving independent real estate agents and small sales teams a day-one CRM with pipeline stages, CSV import from ads and WhatsApp, follow-up reminders, and commission tracking.',
+          headline: 'Replacing WhatsApp lead chaos with <span class="text-projectile-coral">a ready-made sales system.</span>',
+          summary: 'Mod Ops Lite gives small sales teams a sales system they can use from day one: pipeline stages, CSV import from ads and WhatsApp, follow-up reminders, and commission tracking.',
           m1Val: '1 Day', m1Lbl: 'Staff onboarding time',
           m2Val: '3', m2Lbl: 'Core sales workflows',
           m3Val: '100%', m3Lbl: 'Mobile-ready tracking',
@@ -363,11 +363,11 @@
           before: ['Leads arrived from ads and WhatsApp and lived in chat threads.',
             'Follow-ups were remembered, not scheduled, so warm leads went cold.',
             'Commissions were worked out by hand at the end of the month.'],
-          after: ['Pipeline stages that match how agents already sell, from first contact to closed deal.',
+          after: ['Pipeline stages that match how the team already sells, from first contact to closed deal.',
             'CSV import from ads and WhatsApp, plus follow-up reminders.',
-            'Commission tracking that agents can check for themselves.'],
+            'Commission tracking that each salesperson can check for themselves.'],
           showModules: false,
-          contextBody: 'Independent agents and lean sales teams do not need a heavy enterprise suite—they need a fast, structured place to import leads, set follow-up reminders, and track commissions.'
+          contextBody: 'Lean sales teams do not need a heavy enterprise suite. They need a fast, structured place to import leads, set follow-up reminders, and track commissions.'
         }
       };
 
