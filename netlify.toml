@@ -1,3 +1,6 @@
 [build]
   publish = "."
   functions = "netlify/functions"
+  # Skip deploys for commits that only add blog post sources or pictures.
+  # The GitHub Action's "Publish blog update" commit deploys them together.
+  ignore = "sh scripts/ignore-build.sh"

@@ -98,3 +98,7 @@ Environment variables (Vercel and Netlify, Production):
 | `BLOG_GITHUB_TOKEN` | A fine-grained GitHub token for this repository only, with Repository permissions → Contents: Read and write. |
 
 Server code: `lib/admin-core.mjs` (Vercel: `api/admin.mjs`, Netlify: `netlify/functions/admin.mjs`). Page: `admin/index.html` and `assets/js/admin.js`. Sessions last 12 hours. Changing the password logs everyone out.
+
+### Fewer deploys
+
+`scripts/ignore-build.sh` (used by `netlify.toml` and `vercel.json`) skips deploys for commits that only touch `blog/posts/` or `blog/images/`. A blog post therefore deploys once, when the GitHub Action commits the finished pages, instead of once per picture and once for the post file. Saving a draft costs no deploy. Each Netlify production deploy uses 15 credits, so group other changes into one push where possible.
