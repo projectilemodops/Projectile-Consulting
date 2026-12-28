@@ -84,8 +84,19 @@
     $('password').focus();
   }
 
+  function showPassword(on) {
+    $('password').type = on ? 'text' : 'password';
+    $('password-toggle').textContent = on ? 'Hide' : 'Show';
+    $('password-toggle').setAttribute('aria-label', on ? 'Hide password' : 'Show password');
+  }
+  $('password-toggle').addEventListener('click', function () {
+    showPassword($('password').type === 'password');
+    $('password').focus();
+  });
+
   $('login-form').addEventListener('submit', function (e) {
     e.preventDefault();
+    showPassword(false);
     var btn = e.target.querySelector('button');
     btn.disabled = true;
     $('login-error').hidden = true;
