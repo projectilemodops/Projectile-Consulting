@@ -4,3 +4,9 @@
   # Skip deploys for commits that only add blog post sources or pictures.
   # The GitHub Action's "Publish blog update" commit deploys them together.
   ignore = "sh scripts/ignore-build.sh"
+
+# The diagnosis page is shared as /free-diagnosis, without .html.
+[[redirects]]
+  from = "/free-diagnosis"
+  to = "/free-diagnosis.html"
+  status = 200

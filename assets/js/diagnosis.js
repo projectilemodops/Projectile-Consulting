@@ -1,6 +1,10 @@
 // Free Business Diagnosis page. Asks one question at a time, keeps the notes beside it,
 // then shows the preliminary report and books the review that leads to the full one. Talks to /api/diagnose.
 (function () {
+  // Older links end in .html. Show the short address instead (both hosts serve it).
+  if (location.pathname === '/free-diagnosis.html' && window.history.replaceState) {
+    window.history.replaceState(null, '', '/free-diagnosis' + location.search + location.hash);
+  }
   var LABELS = ['What brings in the money', 'How a sale moves', 'What to protect', 'Where it slows down', 'What the numbers say'];
   var FIRST = 'What do you sell, and which part of it brings in most of your money?';
   var HINTS = [

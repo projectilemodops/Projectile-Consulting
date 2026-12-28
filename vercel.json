@@ -1,3 +1,9 @@
 {
-  "ignoreCommand": "sh scripts/ignore-build.sh"
+  "ignoreCommand": "sh scripts/ignore-build.sh",
+  "rewrites": [
+    {
+      "source": "/free-diagnosis",
+      "destination": "/free-diagnosis.html"
+    }
+  ]
 }
