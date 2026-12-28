@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Business Diagnosis | Projectile Consulting</title>
+  <meta name="description" content="Answer five questions about how your business runs. See what makes you money, where it may be slipping, and what to do this week.">
+  <link rel="icon" type="image/svg+xml" href="assets/img/emblem.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-projectile-coral selection:text-on-projectile-coral">
+
+  <!-- Sticky Site Header -->
+  <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-page-margin h-20 flex items-center justify-between gap-gutter-lg">
+      <!-- Brand Mark -->
+      <a href="index.html" class="flex items-center gap-gutter-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-projectile-teal rounded">
+        <img src="assets/img/emblem.svg" alt="Projectile Consulting emblem" class="h-10 w-auto">
+        <div class="flex flex-col leading-none">
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-projectile-teal tracking-tight leading-none">PROJECTILE</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant tracking-widest uppercase">CONSULTING</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-lg xl:gap-gutter-xl whitespace-nowrap">
+        <a href="what-we-build.html" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">What We Build</a>
+        <a href="who-we-serve.html" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Who We Serve</a>
+        <a href="how-we-work.html" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">How We Work</a>
+        <a href="case-studies.html" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Case Studies</a>
+        <a href="our-story.html" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Our Story</a>
+        <a href="blog/index.html" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Blog</a>
+      </nav>
+
+      <!-- Header CTA + Mobile Menu Toggle -->
+      <div class="flex items-center gap-gutter-sm">
+        <a href="book-a-review.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-projectile-coral text-on-projectile-coral font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-secondary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-projectile-teal">
+          <span data-design-text-token="label-lg">Book a Process Review</span>
+        </a>
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-light-outline-variant bg-light-surface text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" hidden class="lg:hidden border-t border-light-outline-variant bg-light-surface px-page-margin py-gutter-lg">
+      <nav aria-label="Mobile" class="flex flex-col gap-gutter-md">
+        <a href="what-we-build.html" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface hover:text-light-primary">What We Build</a>
+        <a href="who-we-serve.html" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface hover:text-light-primary">Who We Serve</a>
+        <a href="how-we-work.html" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface hover:text-light-primary">How We Work</a>
+        <a href="case-studies.html" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface hover:text-light-primary">Case Studies</a>
+        <a href="our-story.html" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface hover:text-light-primary">Our Story</a>
+        <a href="blog/index.html" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface hover:text-light-primary">Blog</a>
+        <a href="book-a-review.html" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-projectile-coral text-on-projectile-coral font-label text-label-lg">
+          <span data-design-text-token="label-lg">Book a Process Review</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="bg-light-surface-container-low">
+      <div class="max-w-7xl mx-auto px-page-margin py-gutter-xl lg:py-section">
+
+        <div id="dx-intro" class="max-w-2xl pb-gutter-xl">
+          <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance">What makes you money, and what is slowing it down?</h1>
+          <p class="mt-gutter-md font-body text-body-lg text-light-on-surface-variant text-pretty">Answer five questions the way you would explain your business to a friend. You will get a clear first diagnosis and one thing to do this week. It is free and takes about five minutes.</p>
+        </div>
+
+        <noscript><p class="font-body text-body-md pb-gutter-lg">This page needs JavaScript. You can also <a class="underline" href="book-a-review.html">book a free Process Review</a>.</p></noscript>
+
+        <div id="dx-interview" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <!-- The question -->
+          <form id="dx-form" class="lg:col-span-7 bg-light-surface rounded-lg border border-light-outline-variant p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-md">
+            <p id="dx-count" class="font-label text-label-lg text-projectile-teal"></p>
+            <p id="dx-ack" hidden class="font-body text-body-md text-light-on-surface-variant border-b border-light-outline-variant pb-gutter-md"></p>
+            <label id="dx-question" for="dx-answer" class="font-headline text-headline-sm md:text-headline-md text-light-on-surface text-pretty" aria-live="polite"></label>
+            <textarea id="dx-answer" rows="5" maxlength="1500" required aria-describedby="dx-hint dx-error" class="w-full rounded border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary"></textarea>
+            <p id="dx-hint" class="-mt-2 font-body text-body-sm text-light-on-surface-variant"></p>
+            <p id="dx-error" hidden role="alert" class="-mt-2 font-body text-body-sm text-coral-text"></p>
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <button id="dx-send" type="submit" class="inline-flex items-center justify-center px-gutter-lg py-3 rounded bg-projectile-coral text-on-projectile-coral font-label text-label-lg transition-colors duration-state-change hover:bg-light-secondary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-projectile-teal disabled:opacity-60 disabled:cursor-wait">Continue</button>
+              <button id="dx-back" type="button" hidden class="px-gutter-sm py-3 font-label text-label-lg text-projectile-teal underline underline-offset-4">Change my last answer</button>
+            </div>
+          </form>
+
+          <!-- The notes -->
+          <aside aria-label="Our notes so far" class="lg:col-span-5 bg-projectile-teal text-on-projectile-teal rounded-lg p-gutter-lg md:p-gutter-xl">
+            <h2 class="font-headline text-headline-sm">Our notes on your business</h2>
+            <ol id="dx-notes" class="mt-gutter-sm"></ol>
+          </aside>
+
+          <p class="lg:col-span-12 max-w-2xl font-body text-body-sm text-light-on-surface-variant">Ask Projectile is our AI assistant. It takes notes so our team can understand your business and have a useful conversation with you. That is all we use your details for.</p>
+        </div>
+
+        <div id="dx-result" hidden tabindex="-1" class="outline-none flex flex-col gap-gutter-lg"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="bg-light-inverse-surface text-light-inverse-on-surface border-t border-primary-20">
+    <div class="max-w-7xl mx-auto px-page-margin py-section flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-xl">
+      <div class="flex flex-col gap-gutter-sm max-w-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="p-1.5 rounded bg-light-surface flex items-center justify-center">
+            <img src="assets/img/emblem.svg" alt="Projectile Consulting emblem" class="h-8 w-auto">
+          </div>
+          <div class="flex flex-col leading-none">
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-inverse-on-surface tracking-tight leading-none">PROJECTILE</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary-90 tracking-widest uppercase">CONSULTING</span>
+          </div>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-primary-90">
+          We turn the way your business already works into the software it runs on.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-gutter-xl">
+        <a href="what-we-build.html" data-design-text-token="body-sm" class="font-body text-body-sm text-primary-90 hover:text-light-inverse-on-surface">What We Build</a>
+        <a href="who-we-serve.html" data-design-text-token="body-sm" class="font-body text-body-sm text-primary-90 hover:text-light-inverse-on-surface">Who We Serve</a>
+        <a href="how-we-work.html" data-design-text-token="body-sm" class="font-body text-body-sm text-primary-90 hover:text-light-inverse-on-surface">How We Work</a>
+        <a href="case-studies.html" data-design-text-token="body-sm" class="font-body text-body-sm text-primary-90 hover:text-light-inverse-on-surface">Case Studies</a>
+        <a href="our-story.html" data-design-text-token="body-sm" class="font-body text-body-sm text-primary-90 hover:text-light-inverse-on-surface">Our Story</a>
+        <a href="blog/index.html" data-design-text-token="body-sm" class="font-body text-body-sm text-primary-90 hover:text-light-inverse-on-surface">Blog</a>
+        <a href="book-a-review.html" data-design-text-token="body-sm" class="font-body text-body-sm text-projectile-coral hover:underline">Book a Process Review</a>
+      </div>
+    </div>
+    <div class="border-t border-primary-20">
+      <div class="max-w-7xl mx-auto px-page-margin py-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-primary-90">© 2026 Projectile Consulting. All rights reserved.</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-primary-90">Nigeria &amp; Africa · Custom Business Systems</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/diagnosis.js"></script>
+</body>
+</html>
