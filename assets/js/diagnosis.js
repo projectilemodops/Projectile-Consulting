@@ -142,7 +142,17 @@
     var err = $('dx-contact-error'), go = $('dx-contact-send');
     var set = function (on) { busy = on; go.disabled = on; $('dx-contact-back').disabled = on; go.textContent = on ? 'Writing your report…' : 'Show my report'; };
     err.hidden = true; set(true);
-    call({ action: 'report', answers: state.answers, contact: state.contact }).then(function (r) { return r; }, function () { return null; }).then(function (r) {
+    var tries = 0;
+    // A busy minute or a dropped connection is retried twice before the visitor sees an error.
+    var write = function () {
+      return call({ action: 'report', answers: state.answers, contact: state.contact }).then(function (r) { return r; }, function () { return null; }).then(function (r) {
+        if ((r && r.error !== 'busy') || tries >= 2) return r;
+        tries++;
+        go.textContent = tries === 1 ? 'Still writing…' : 'Almost there…';
+        return new Promise(function (done) { setTimeout(done, tries * 8000); }).then(write);
+      });
+    };
+    write().then(function (r) {
       set(false);
       if (r && r.ok) {
         state.report = r.report; state.sig = r.sig; state.step = 'report'; state.lead = null;
@@ -150,7 +160,7 @@
       }
       if (r && r.error === 'free_used') { state.step = 'finished'; save(); show(true); return; }
       var names = { name: 'your name', email: 'your email', whatsapp: 'your WhatsApp number' };
-      err.textContent = r && r.fields ? 'Please check ' + r.fields.map(function (x) { return names[x]; }).join(' and ') + '.' : 'We could not finish your report just now. Your answers are safe. Please wait a minute and press the button again.';
+      err.textContent = r && r.fields ? 'Please check ' + r.fields.map(function (x) { return names[x]; }).join(' and ') + '.' : !r ? 'We could not reach our server. Please check your internet connection and press the button again. Your answers are safe.' : 'We could not finish your report just now. Your answers are safe. Please wait a minute and press the button again.';
       err.hidden = false;
     });
   });
