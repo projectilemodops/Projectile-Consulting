@@ -192,7 +192,7 @@
       role: 'assistant', local: true,
       content: "Sorry, I can't answer right now. You can book a Process Review on the booking page, or message the team on WhatsApp.",
       actions: [
-        { label: 'Book a Process Review', href: BASE + 'book-a-review.html' },
+        { label: 'Book a Process Review', href: BASE + 'book-a-review' },
         { label: 'WhatsApp us', href: 'https://wa.me/' + WHATSAPP }
       ]
     });

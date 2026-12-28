@@ -1,10 +1,6 @@
 // Free Business Diagnosis page. Asks one question at a time, keeps the notes beside it,
 // then shows the preliminary report and books the review that leads to the full one. Talks to /api/diagnose.
 (function () {
-  // Older links end in .html. Show the short address instead (both hosts serve it).
-  if (location.pathname === '/free-diagnosis.html' && window.history.replaceState) {
-    window.history.replaceState(null, '', '/free-diagnosis' + location.search + location.hash);
-  }
   var LABELS = ['What brings in the money', 'How a sale moves', 'What to protect', 'Where it slows down', 'What the numbers say'];
   var FIRST = 'What do you sell, and which part of it brings in most of your money?';
   var HINTS = [
@@ -262,7 +258,7 @@
 
   function finishedView() {
     var wa = el('a', quiet, 'Message us on WhatsApp'); wa.href = WHATSAPP; wa.target = '_blank'; wa.rel = 'noopener';
-    var review = el('a', button, 'Book a free Process Review'); review.href = 'book-a-review.html';
+    var review = el('a', button, 'Book a free Process Review'); review.href = 'book-a-review';
     return add(el('section', card + ' flex flex-col gap-gutter-md'),
       el('h1', 'font-headline text-headline-md text-light-on-surface', 'That is all the free reports for today'),
       el('p', 'font-body text-body-lg text-light-on-surface-variant max-w-prose', 'The next step is a conversation. Book a free Process Review and our team will look at your business with you.'),

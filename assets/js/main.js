@@ -1,4 +1,8 @@
 (function () {
+  // Older links end in .html. Show the short address instead (both hosts serve it).
+  var old = location.pathname.match(/^\/(?:(what-we-build|who-we-serve|how-we-work|case-studies|our-story|book-a-review|free-diagnosis)\.html|((?:blog\/)?)index\.html)$/);
+  if (old && window.history.replaceState) window.history.replaceState(null, '', '/' + (old[1] || old[2] || '') + location.search + location.hash);
+
   // Where Process Review requests go. Change these if the contact details change.
   var PROJECTILE_EMAIL = 'projectilemodops@gmail.com';
   var PROJECTILE_WHATSAPP = '2349071696358';

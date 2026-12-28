@@ -65,17 +65,17 @@ function shell() {
   let head = src.slice(0, start);
   let foot = src.slice(end);
   // Pages live one folder down, so point relative links up a level.
-  const fix = (s) => s.replace(/(href|src)="(?!https?:|mailto:|tel:|#|\/|\.\.\/|data:)([^"]+)"/g, '$1="../$2"');
+  const fix = (s) => s.replace(/(href|src)="(?!https?:|mailto:|tel:|#|\/|\.\.\/|data:)(?:\.\/)?([^"]*)"/g, '$1="../$2"');
   head = fix(head);
   foot = fix(foot);
   // Mark Blog as the current page in both menus.
   head = head.replace(
-    /<a href="\.\.\/blog\/index\.html" data-design-text-token="label-lg" class="[^"]*">Blog<\/a>/,
-    '<a href="../blog/index.html" aria-current="page" data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary border-b-2 border-projectile-coral py-1">Blog</a>'
+    /<a href="\.\.\/blog\/" data-design-text-token="label-lg" class="[^"]*">Blog<\/a>/,
+    '<a href="../blog/" aria-current="page" data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary border-b-2 border-projectile-coral py-1">Blog</a>'
   );
   head = head.replace(
-    /<a href="\.\.\/blog\/index\.html" data-design-text-token="body-md" class="[^"]*">Blog<\/a>/,
-    '<a href="../blog/index.html" aria-current="page" data-design-text-token="body-md" class="font-body text-body-md text-light-primary font-semibold">Blog</a>'
+    /<a href="\.\.\/blog\/" data-design-text-token="body-md" class="[^"]*">Blog<\/a>/,
+    '<a href="../blog/" aria-current="page" data-design-text-token="body-md" class="font-body text-body-md text-light-primary font-semibold">Blog</a>'
   );
   // The floating Ask Projectile button opens the chat; its fallback link should still work from /blog/.
   return {
@@ -147,7 +147,7 @@ function postPage(p, others, page) {
     <article>
       <header class="bg-light-primary-container border-b border-light-outline-variant">
         <div class="max-w-3xl mx-auto px-page-margin pt-gutter-xl pb-section">
-          <a href="index.html" class="inline-flex items-center gap-1 font-label text-label-lg text-light-primary hover:underline">← All articles</a>
+          <a href="./" class="inline-flex items-center gap-1 font-label text-label-lg text-light-primary hover:underline">← All articles</a>
           <div class="flex flex-wrap gap-2 mt-gutter-md">${tagChips(p)}</div>
           <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-primary-container mt-gutter-sm text-balance">${esc(p.title)}</h1>
           ${p.summary ? `<p class="font-body text-body-lg text-light-on-surface-variant mt-gutter-sm">${esc(p.summary)}</p>` : ''}
@@ -166,7 +166,7 @@ ${p.html}
             <h2 class="font-headline text-headline-sm">Want a system built around how your business works?</h2>
             <p class="font-body text-body-sm opacity-90 mt-gutter-xs">Book a free 45-minute Process Review, or tell Ask Projectile how the work gets done today.</p>
           </div>
-          <a href="../book-a-review.html" class="inline-flex shrink-0 items-center justify-center px-gutter-lg py-3 rounded bg-projectile-coral text-on-projectile-coral font-label text-label-lg hover:bg-light-secondary-container">Book a Process Review</a>
+          <a href="../book-a-review" class="inline-flex shrink-0 items-center justify-center px-gutter-lg py-3 rounded bg-projectile-coral text-on-projectile-coral font-label text-label-lg hover:bg-light-secondary-container">Book a Process Review</a>
         </aside>
       </div>
     </article>

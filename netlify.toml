@@ -5,7 +5,37 @@
   # The GitHub Action's "Publish blog update" commit deploys them together.
   ignore = "sh scripts/ignore-build.sh"
 
-# The diagnosis page is shared as /free-diagnosis, without .html.
+# Pages are shared by short addresses, without .html (the same list is in vercel.json).
+[[redirects]]
+  from = "/what-we-build"
+  to = "/what-we-build.html"
+  status = 200
+
+[[redirects]]
+  from = "/who-we-serve"
+  to = "/who-we-serve.html"
+  status = 200
+
+[[redirects]]
+  from = "/how-we-work"
+  to = "/how-we-work.html"
+  status = 200
+
+[[redirects]]
+  from = "/case-studies"
+  to = "/case-studies.html"
+  status = 200
+
+[[redirects]]
+  from = "/our-story"
+  to = "/our-story.html"
+  status = 200
+
+[[redirects]]
+  from = "/book-a-review"
+  to = "/book-a-review.html"
+  status = 200
+
 [[redirects]]
   from = "/free-diagnosis"
   to = "/free-diagnosis.html"

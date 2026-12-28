@@ -2,6 +2,30 @@
   "ignoreCommand": "sh scripts/ignore-build.sh",
   "rewrites": [
     {
+      "source": "/what-we-build",
+      "destination": "/what-we-build.html"
+    },
+    {
+      "source": "/who-we-serve",
+      "destination": "/who-we-serve.html"
+    },
+    {
+      "source": "/how-we-work",
+      "destination": "/how-we-work.html"
+    },
+    {
+      "source": "/case-studies",
+      "destination": "/case-studies.html"
+    },
+    {
+      "source": "/our-story",
+      "destination": "/our-story.html"
+    },
+    {
+      "source": "/book-a-review",
+      "destination": "/book-a-review.html"
+    },
+    {
       "source": "/free-diagnosis",
       "destination": "/free-diagnosis.html"
     }
