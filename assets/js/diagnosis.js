@@ -1,5 +1,5 @@
 // Free Business Diagnosis page. Asks one question at a time, keeps the notes beside it,
-// then shows the diagnosis, the registration form and the full report. Talks to /api/diagnose.
+// then shows the preliminary report and books the review that leads to the full one. Talks to /api/diagnose.
 (function () {
   var LABELS = ['What brings in the money', 'How a sale moves', 'What to protect', 'Where it slows down', 'What the numbers say'];
   var FIRST = 'What do you sell, and which part of it brings in most of your money?';
@@ -11,20 +11,18 @@
     'A guess is fine. We will only use the figures you give us.'
   ];
   var WHATSAPP = 'https://wa.me/2349071696358';
-  var STORE = 'projectile-diagnosis-v1';
-  var PASS = 'projectile-diagnosis-pass';
+  var STORE = 'projectile-diagnosis-v2';
   var $ = function (id) { return document.getElementById(id); };
   var form = $('dx-form');
   if (!form) return;
 
-  var fresh = function () { return { answers: [], turns: [], draft: '', brief: null, sig: '', report: null, step: 'ask', saved: null }; };
+  var fresh = function () { return { answers: [], turns: [], draft: '', report: null, sig: '', step: 'ask', contact: {}, booked: null }; };
   var state = fresh();
-  var held = { pass: '', left: 0, freeUsed: false, email: '' };
   var busy = false;
 
   function store(area, key, value) { try { window[area].setItem(key, JSON.stringify(value)); } catch (e) { /* storage unavailable */ } }
   function recall(area, key) { try { return JSON.parse(window[area].getItem(key)); } catch (e) { return null; } }
-  function save() { store('sessionStorage', STORE, state); store('localStorage', PASS, held); }
+  function save() { store('sessionStorage', STORE, state); }
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -73,7 +71,7 @@
     $('dx-hint').textContent = HINTS[i];
     $('dx-answer').value = state.draft;
     $('dx-back').hidden = i === 0;
-    $('dx-send').textContent = i === 4 ? 'Show my diagnosis' : 'Continue';
+    $('dx-send').textContent = i === 4 ? 'Show my report' : 'Continue';
     notes(false);
   }
 
@@ -96,27 +94,26 @@
     state.draft = '';
     notes(true);
     var isLast = state.answers.length === 5;
-    working(true, isLast ? 'Working out your diagnosis…' : 'Reading your answer…');
+    working(true, isLast ? 'Writing your report…' : 'Reading your answer…');
     var next = call({ action: 'next', answers: state.answers });
-    var brief = isLast ? call({ action: 'brief', answers: state.answers, pass: held.pass || undefined }) : null;
+    var report = isLast ? call({ action: 'report', answers: state.answers }) : null;
     // A failed note never stops the interview: the visitor's own words stand in for it.
     next = next.then(function (r) { return r && r.ok ? r : null; }, function () { return null; });
-    Promise.all([next, brief]).then(function (r) {
+    Promise.all([next, report]).then(function (r) {
       var turn = r[0] || { note: text.slice(0, 90), ack: '', question: isLast ? '' : ['', 'Think of your last sale. What happened, step by step, from the customer’s first message to the money landing?', 'What do you do so well that customers come back or tell others?', 'Where does work wait, get repeated or get forgotten?', 'In a normal week, about how many people ask to buy, and how many pay? Rough figures are fine.'][state.answers.length] };
       if (!isLast) { state.turns.push({ note: turn.note, ack: turn.ack, question: turn.question }); return; }
       var b = r[1];
       if (b && b.ok) {
         state.turns.push({ note: turn.note, ack: '', question: '' });
-        state.brief = b.brief; state.sig = b.sig; state.step = 'brief';
-        if (b.pass) { held.pass = b.pass; held.left = b.left; } else held.freeUsed = true;
+        state.report = b.report; state.sig = b.sig; state.step = 'report';
         return;
       }
       state.answers.pop(); state.draft = text;
-      if (b && (b.error === 'used_up' || b.error === 'free_used')) { state.step = 'finished'; return; }
+      if (b && b.error === 'free_used') { state.step = 'finished'; return; }
       throw new Error('busy');
     }).catch(function () {
       if (state.answers.length === 5) { state.answers.pop(); state.draft = text; }
-      problem('We could not finish your diagnosis just now. Your answers are safe. Please wait a minute and press the button again.');
+      problem('We could not finish your report just now. Your answers are safe. Please wait a minute and press the button again.');
     }).then(function () {
       working(false);
       save();
@@ -137,138 +134,124 @@
   var button = 'inline-flex items-center justify-center px-gutter-lg py-3 rounded bg-projectile-coral text-on-projectile-coral font-label text-label-lg hover:bg-light-secondary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-projectile-teal disabled:opacity-60 disabled:cursor-wait';
   var quiet = 'inline-flex items-center justify-center px-gutter-lg py-3 rounded border border-projectile-teal text-projectile-teal font-label text-label-lg hover:bg-light-surface-container';
 
-  function part(title, text) {
-    if (!text) return null;
-    return add(el('div', 'flex flex-col gap-1'), el('h3', 'font-headline text-title-lg text-projectile-teal', title), el('p', 'font-body text-body-md text-light-on-surface max-w-prose', text));
-  }
+  var inputCls = 'rounded border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary';
 
-  function briefView() {
-    var b = state.brief;
-    var box = el('section', card + ' flex flex-col gap-gutter-lg');
-    add(box, add(el('div', 'flex flex-col gap-gutter-sm max-w-3xl'),
-      el('p', 'font-label text-label-lg text-projectile-teal', 'Your first diagnosis'),
-      el('h1', 'font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance', b.headline)));
-    var grid = el('div', 'grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg lg:gap-x-section');
-    var left = add(el('div', 'flex flex-col gap-gutter-lg'), part('What makes you money', b.money), part('What to protect', b.keep));
-    var right = add(el('div', 'flex flex-col gap-gutter-lg'), part('Where money may be slipping', b.leak));
-    if (b.calc) {
-      add(right, add(el('div', 'flex flex-wrap items-baseline gap-x-gutter-md gap-y-1'),
-        el('p', 'font-headline text-headline-lg text-projectile-teal', b.calc.figure),
-        el('p', 'font-body text-body-md text-light-on-surface', b.calc.meaning),
-        el('p', 'w-full font-body text-body-sm text-light-on-surface-variant', 'Worked out from your figures: ' + b.calc.sum + '.')));
-    }
-    add(right, part('Start writing this number down', b.find));
-    add(grid, left, right);
-    add(box, grid, add(el('div', 'bg-projectile-teal text-on-projectile-teal rounded p-gutter-lg'),
-      el('h3', 'font-headline text-title-lg', 'Do this week'), el('p', 'mt-1 font-body text-body-lg max-w-prose', b.this_week)));
-    return box;
-  }
-
-  function field(id, label, type, auto, placeholder) {
-    var wrap = el('div', 'flex flex-col gap-gutter-xs');
-    var l = el('label', 'font-label text-label-lg text-light-on-surface', label); l.htmlFor = id;
-    var i = el('input', 'rounded border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary');
-    i.id = id; i.type = type; i.required = true; i.autocomplete = auto; i.placeholder = placeholder;
-    return add(wrap, l, i);
-  }
-
-  function registerView() {
-    var box = el('section', card);
-    var f = el('form', 'grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg lg:gap-x-section');
-    f.id = 'dx-register';
-    var list = el('ul', 'list-disc pl-5 flex flex-col gap-1 font-body text-body-md text-light-on-surface');
-    ['Each step of your sale: what to keep, watch and fix', 'A plan for this week, this month and the next three months', 'How you will know each step worked', 'Two more diagnoses, for another part of the business or later on'].forEach(function (t) { list.appendChild(el('li', '', t)); });
-    add(f, add(el('div', 'flex flex-col gap-gutter-md'),
-      el('h2', 'font-headline text-headline-md text-light-on-surface', 'Get the full report'),
-      el('p', 'font-body text-body-md text-light-on-surface-variant', 'Tell us who it is for. It opens here, and we email you a copy.'), list));
-    var err = el('p', 'font-body text-body-sm text-coral-text'); err.hidden = true; err.setAttribute('role', 'alert');
-    var go = el('button', button, 'Open my full report'); go.type = 'submit';
-    add(f, add(el('div', 'flex flex-col gap-gutter-md'),
-      field('dx-name', 'Your name', 'text', 'name', 'Chinedu Okafor'), field('dx-company', 'Business name', 'text', 'organization', 'Okafor Foods'),
-      field('dx-email', 'Email', 'email', 'email', 'A Gmail address is fine'), field('dx-whatsapp', 'WhatsApp number', 'tel', 'tel', '0803 000 0000'),
-      err, go, el('p', 'font-body text-body-sm text-light-on-surface-variant', 'We use these details to send your report and to talk with you about it. Nothing else.')));
-    f.addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (busy) return;
-      err.hidden = true;
-      openReport({ name: $('dx-name').value, company: $('dx-company').value, email: $('dx-email').value, whatsapp: $('dx-whatsapp').value }, go, function (m) { err.textContent = m; err.hidden = false; });
-    });
-    return add(box, f);
-  }
-
-  function openReport(contact, btn, fail) {
-    busy = true;
-    var label = btn.textContent;
-    btn.disabled = true; btn.textContent = 'Writing your report…';
-    call({ action: 'report', answers: state.answers, brief: state.brief, sig: state.sig, contact: contact || undefined, pass: held.pass || undefined }).then(function (r) {
-      if (!r || !r.ok) {
-        var names = { name: 'your name', company: 'your business name', email: 'your email', whatsapp: 'your WhatsApp number' };
-        var bad = r && r.fields ? 'Please check ' + r.fields.map(function (x) { return names[x] || x; }).join(' and ') + '.' : '';
-        if (r && r.error === 'expired') bad = 'This diagnosis has expired. Please start again.';
-        throw new Error(bad || 'We could not open your report just now. Please try again in a minute.');
-      }
-      if (r.pass) { held.pass = r.pass; held.left = r.left; }
-      if (contact) held.email = contact.email;
-      state.report = r.report; state.step = 'report'; state.saved = null;
-      save();
-      sendCopy(r.save_sig);
-      busy = false;
-      show(true);
-    }).catch(function (e) {
-      busy = false; btn.disabled = false; btn.textContent = label;
-      fail(/^(Please|We|This)/.test(e.message) ? e.message : 'We could not open your report just now. Please try again in a minute.');
-    });
-  }
-
-  function sendCopy(sig) {
-    call({ action: 'save', answers: state.answers, brief: state.brief, sig: state.sig, report: state.report, pass: held.pass, save_sig: sig })
-      .then(function (r) { state.saved = Boolean(r && r.ok); if (r && r.trial) state.saved = 'trial'; }, function () { state.saved = false; })
-      .then(function () { save(); var n = $('dx-saved'); if (n) savedLine(n); });
-  }
-  function savedLine(n) {
-    n.textContent = state.saved === 'trial' ? 'On the live site, this is where the report is emailed and added to your Google Sheet.'
-      : state.saved === true ? 'We have emailed a copy to ' + (held.email || 'you') + '.'
-      : state.saved === false ? 'We could not email your copy. Please keep this page open and send us a message on WhatsApp.' : 'Emailing your copy…';
-  }
+  function group(title) { return add(el('section', 'flex flex-col gap-gutter-sm'), el('h2', 'font-headline text-headline-sm text-projectile-teal', title)); }
+  function proof(said) { return said && el('p', 'mt-1 font-body text-body-sm text-light-on-surface-variant', 'You said: “' + said + '”'); }
 
   function reportView() {
     var r = state.report;
-    var box = el('section', card + ' flex flex-col gap-gutter-xl');
-    var saved = el('p', 'font-body text-body-md text-light-on-surface-variant'); saved.id = 'dx-saved'; savedLine(saved);
-    add(box, add(el('div', 'flex flex-col gap-1'), el('h2', 'font-headline text-headline-md text-light-on-surface', r ? 'Your full report' : 'Your full report is on its way'), saved));
-    if (!r) { add(box, el('p', 'font-body text-body-md max-w-prose', 'We could not finish it on this page. A member of our team has your answers and will send it to you.')); return box; }
-    var tone = { keep: ['Keep', 'bg-pale-teal text-projectile-teal'], watch: ['Watch', 'bg-light-surface-container-high text-charcoal'], fix: ['Fix', 'bg-pale-coral text-coral-text'] };
-    var ol = el('ol', 'mt-gutter-sm');
-    r.steps.forEach(function (s) {
-      var t = tone[s.state];
-      add(ol, add(el('li', 'grid grid-cols-[72px,minmax(0,1fr)] gap-gutter-md py-3 border-b border-light-outline-variant last:border-0'),
-        add(el('div', ''), el('span', 'inline-block px-3 py-1 rounded font-label text-label-lg ' + t[1], t[0])),
-        add(el('div', ''), el('p', 'font-label text-body-md font-semibold text-light-on-surface', s.step), el('p', 'font-body text-body-md text-light-on-surface-variant max-w-prose', s.note))));
+    var box = el('article', card + ' flex flex-col gap-gutter-xl');
+    add(box, add(el('div', 'flex flex-col gap-gutter-sm max-w-3xl'),
+      el('p', 'font-label text-label-lg text-projectile-teal', 'Your preliminary report'),
+      el('h1', 'font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance', r.headline),
+      el('p', 'font-body text-body-lg text-light-on-surface-variant max-w-prose', r.money)));
+
+    var good = group('What is working');
+    r.working.forEach(function (w) { add(good, add(el('div', 'py-gutter-sm'), el('p', 'font-body text-body-md text-light-on-surface', w.point), proof(w.said))); });
+    if (r.calc) {
+      add(good, add(el('div', 'mt-gutter-sm border-t border-light-outline-variant pt-gutter-md'),
+        el('p', 'font-label text-label-lg text-light-on-surface', 'What your figures show'),
+        el('p', 'mt-1 font-headline text-headline-lg text-projectile-teal', r.calc.figure),
+        el('p', 'font-body text-body-md text-light-on-surface', r.calc.meaning),
+        el('p', 'font-body text-body-sm text-light-on-surface-variant', 'Worked out from your figures: ' + r.calc.sum + '.')));
+    }
+    var bad = group('Where it is going wrong');
+    r.wrong.forEach(function (w) {
+      add(bad, add(el('div', 'rounded bg-pale-coral p-gutter-md'),
+        !w.said && el('p', 'mb-1 font-label text-label-lg text-coral-text', 'Worth checking'),
+        el('p', 'font-body text-body-md font-semibold text-light-on-surface', w.point),
+        w.effect && el('p', 'mt-1 font-body text-body-md text-light-on-surface', w.effect), proof(w.said)));
     });
-    add(box, add(el('div', ''), el('h3', 'font-headline text-headline-sm text-projectile-teal', 'How your sale moves'), ol));
-    var plan = el('div', 'grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg');
-    r.plan.forEach(function (p) {
-      add(plan, add(el('div', 'flex flex-col gap-gutter-sm border-t-2 border-projectile-teal pt-gutter-md'),
-        el('h4', 'font-headline text-title-lg text-light-on-surface', p.when), el('p', 'font-body text-body-md text-light-on-surface', p.action),
-        p.why && el('p', 'font-body text-body-sm text-light-on-surface-variant', 'Why: ' + p.why),
-        p.measure && el('p', 'font-body text-body-sm text-light-on-surface-variant', 'How you will know: ' + p.measure)));
-    });
-    add(box, add(el('div', 'flex flex-col gap-gutter-md'), el('h3', 'font-headline text-headline-sm text-projectile-teal', 'The plan'), plan));
-    add(box, add(el('div', 'grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg lg:gap-x-section'), part('What we would confirm with you', r.check), part('Where a system could help', r.fit)));
-    return box;
+    add(box, add(el('div', 'grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl lg:gap-x-section'), good, bad));
+
+    var last = el('div', 'grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl rounded bg-projectile-teal text-on-projectile-teal p-gutter-lg md:p-gutter-xl');
+    if (r.lacking.length) {
+      var ul = el('ul', 'mt-gutter-sm list-disc pl-5 flex flex-col gap-gutter-sm font-body text-body-md');
+      r.lacking.forEach(function (t) { ul.appendChild(el('li', '', t)); });
+      add(last, add(el('div', ''), el('h2', 'font-headline text-headline-sm', 'What is missing'), ul));
+    }
+    add(last, add(el('div', ''), el('h2', 'font-headline text-headline-sm', 'What a system could look like'), el('p', 'mt-gutter-sm font-body text-body-md', r.system)));
+    return add(box, last);
   }
 
-  function closing() {
-    var box = el('section', 'flex flex-col gap-gutter-md');
-    var review = el('a', button, 'Book a free Process Review'); review.href = 'book-a-review.html';
-    var row = add(el('div', 'flex flex-wrap gap-gutter-md'), review);
-    if (held.pass && held.left > 0) {
-      var again = el('button', quiet, 'Start another diagnosis'); again.type = 'button';
-      again.addEventListener('click', restart);
-      add(row, again);
-    }
-    return add(box, el('p', 'font-body text-body-md text-light-on-surface max-w-prose', 'This is a first diagnosis based only on what you told us. In a free 45-minute Process Review, one of our principals goes through it with you and checks it against how the business really runs.'),
-      row, held.pass ? el('p', 'font-body text-body-sm text-light-on-surface-variant', held.left > 0 ? 'Diagnoses left: ' + held.left : 'You have used all your free diagnoses.') : null);
+  function field(key, label, type, auto, placeholder) {
+    var l = el('label', 'font-label text-label-lg text-light-on-surface', label); l.htmlFor = 'dx-' + key;
+    var i = el('input', inputCls);
+    i.id = 'dx-' + key; i.type = type; i.required = true; i.autocomplete = auto; i.placeholder = placeholder || '';
+    i.value = state.contact[key] || '';
+    i.addEventListener('input', function () { state.contact[key] = i.value; save(); });
+    return add(el('div', 'flex flex-col gap-gutter-xs'), l, i);
+  }
+
+  function isoDay(add) {
+    var d = new Date(Date.now() + 3600000 + add * 86400000); // Lagos is one hour ahead of UTC
+    return d.toISOString().slice(0, 10);
+  }
+
+  function bookView() {
+    var f = el('form', card + ' grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl lg:gap-x-section');
+    f.id = 'dx-book';
+    var list = el('ul', 'list-disc pl-5 flex flex-col gap-gutter-sm font-body text-body-md text-light-on-surface');
+    ['We check these findings with you, including anything marked “Worth checking”.', 'We show you what to change, in what order, and what it will cost in naira.', 'If you are happy with it, we start work.'].forEach(function (t) { list.appendChild(el('li', '', t)); });
+    add(f, add(el('div', 'flex flex-col gap-gutter-md'),
+      el('h2', 'font-headline text-headline-md text-light-on-surface', 'Get your full report from our team'),
+      el('p', 'font-body text-body-md text-light-on-surface-variant max-w-prose', 'This report shows what is happening. The answers come from people. Book a free 45-minute review, and our team will use this report to prepare your full one.'), list));
+
+    var time = el('select', inputCls); time.id = 'dx-preferred_time'; time.required = true;
+    [['', 'Choose a time'], ['09:00', '9:00 am'], ['10:00', '10:00 am'], ['11:00', '11:00 am'], ['12:00', '12:00 pm'], ['13:00', '1:00 pm'], ['14:00', '2:00 pm'], ['15:00', '3:00 pm'], ['16:00', '4:00 pm']].forEach(function (o) {
+      var op = el('option', '', o[1]); op.value = o[0]; time.appendChild(op);
+    });
+    time.value = state.contact.preferred_time || '';
+    time.addEventListener('change', function () { state.contact.preferred_time = time.value; save(); });
+    var tl = el('label', 'font-label text-label-lg text-light-on-surface', 'Preferred time'); tl.htmlFor = time.id;
+    var date = field('preferred_date', 'Preferred date', 'date', 'off');
+    var di = date.querySelector('input'); di.min = isoDay(1); di.max = isoDay(90);
+
+    var err = el('p', 'font-body text-body-sm text-coral-text'); err.hidden = true; err.setAttribute('role', 'alert');
+    var go = el('button', button, 'Book my review'); go.type = 'submit';
+    var two = function (a, b) { return add(el('div', 'grid grid-cols-1 sm:grid-cols-2 gap-gutter-md'), a, b); };
+    add(f, add(el('div', 'flex flex-col gap-gutter-md'),
+      two(field('name', 'Your name', 'text', 'name', 'Chinedu Okafor'), field('company', 'Business name', 'text', 'organization', 'Okafor Foods')),
+      two(field('email', 'Email', 'email', 'email', 'A Gmail address is fine'), field('whatsapp', 'WhatsApp number', 'tel', 'tel', '0803 000 0000')),
+      two(date, add(el('div', 'flex flex-col gap-gutter-xs'), tl, time)),
+      el('p', '-mt-2 font-body text-body-sm text-light-on-surface-variant', 'Monday to Friday, Lagos time.'),
+      err, go, el('p', 'font-body text-body-sm text-light-on-surface-variant', 'We use these details to prepare for your review and to reach you about it. Nothing else.')));
+
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (busy) return;
+      var day = new Date(di.value + 'T12:00:00Z').getUTCDay();
+      if (day === 0 || day === 6) { err.textContent = 'Please choose a day from Monday to Friday.'; err.hidden = false; return; }
+      busy = true; err.hidden = true; go.disabled = true; go.textContent = 'Booking…';
+      var c = state.contact;
+      call({ action: 'book', answers: state.answers, report: state.report, sig: state.sig, contact: c }).then(function (r) { return r; }, function () { return null; }).then(function (r) {
+        busy = false; go.disabled = false; go.textContent = 'Book my review';
+        if (r && r.ok) { state.booked = { reference: r.reference, slot: r.slot_label, email: r.email, trial: r.trial }; state.step = 'booked'; save(); show(true); return; }
+        err.textContent = '';
+        if (r && r.error === 'invalid') {
+          var names = { name: 'your name', company: 'your business name', email: 'your email', whatsapp: 'your WhatsApp number', preferred_date: 'the date', preferred_time: 'the time' };
+          err.textContent = 'Please check ' + r.fields.map(function (x) { return names[x] || x; }).join(', ') + '.';
+        } else {
+          err.textContent = 'We could not save your booking just now. ';
+          var a = el('a', 'underline', 'Send it to us on WhatsApp instead.'); a.target = '_blank'; a.rel = 'noopener';
+          a.href = WHATSAPP + '?text=' + encodeURIComponent('Process Review request\n\nName: ' + c.name + '\nBusiness: ' + c.company + '\nEmail: ' + c.email + '\nPreferred time: ' + c.preferred_date + ', ' + c.preferred_time + '\n\nPreliminary report: ' + state.report.headline);
+          err.appendChild(a);
+        }
+        err.hidden = false;
+      });
+    });
+    return f;
+  }
+
+  function bookedView() {
+    var b = state.booked;
+    return add(el('section', card + ' flex flex-col gap-gutter-md'),
+      el('h2', 'font-headline text-headline-md text-light-on-surface', 'Your review is requested'),
+      el('p', 'font-body text-body-lg text-light-on-surface max-w-prose', b.slot + '. A principal will confirm the time with you within one business day.'),
+      el('p', 'font-body text-body-md text-light-on-surface-variant max-w-prose', b.trial
+        ? 'On the live site, this preliminary report would now be emailed to ' + b.email + ' and to your team, and added to your Google Sheet.'
+        : 'We have emailed this preliminary report to ' + b.email + '. Our team has it too, and will use it to prepare your full report. Your reference is ' + b.reference + '.'));
   }
 
   function restart() { state = fresh(); save(); problem(''); show(true); }
@@ -277,16 +260,13 @@
     var wa = el('a', quiet, 'Message us on WhatsApp'); wa.href = WHATSAPP; wa.target = '_blank'; wa.rel = 'noopener';
     var review = el('a', button, 'Book a free Process Review'); review.href = 'book-a-review.html';
     return add(el('section', card + ' flex flex-col gap-gutter-md'),
-      el('h1', 'font-headline text-headline-md text-light-on-surface', 'You have used your free diagnoses'),
-      el('p', 'font-body text-body-lg text-light-on-surface-variant max-w-prose', 'The next step is a conversation. Book a free Process Review and one of our principals will look at your business with you.'),
+      el('h1', 'font-headline text-headline-md text-light-on-surface', 'That is all the free reports for today'),
+      el('p', 'font-body text-body-lg text-light-on-surface-variant max-w-prose', 'The next step is a conversation. Book a free Process Review and our team will look at your business with you.'),
       add(el('div', 'flex flex-wrap gap-gutter-md'), review, wa));
   }
 
   function show(move) {
-    if (state.step === 'ask') {
-      if (held.pass ? held.left < 1 : held.freeUsed && !state.answers.length) state.step = 'finished';
-      else { ask(); if (move) $('dx-answer').focus(); return; }
-    }
+    if (state.step === 'ask') { ask(); if (move) $('dx-answer').focus(); return; }
     $('dx-intro').hidden = true;
     $('dx-interview').hidden = true;
     var out = $('dx-result');
@@ -294,17 +274,12 @@
     out.textContent = '';
     if (state.step === 'finished') add(out, finishedView());
     else {
-      add(out, briefView());
-      if (state.step === 'report') add(out, reportView(), closing());
-      else if (held.pass) {
-        var err = el('p', 'font-body text-body-sm text-coral-text'); err.hidden = true; err.setAttribute('role', 'alert');
-        var go = el('button', button + ' self-start', 'Open my full report'); go.type = 'button';
-        go.addEventListener('click', function () { if (!busy) openReport(null, go, function (m) { err.textContent = m; err.hidden = false; }); });
-        add(out, go, err);
-      } else add(out, registerView());
+      var again = el('button', 'self-start py-3 font-label text-label-lg text-projectile-teal underline underline-offset-4', 'Start again with another business'); again.type = 'button';
+      again.addEventListener('click', restart);
+      add(out, reportView(), state.step === 'booked' ? bookedView() : bookView(), again);
     }
     if (move) {
-      var target = state.step === 'report' ? out.children[1] : out;
+      var target = state.step === 'booked' ? out.children[1] : out;
       target.setAttribute('tabindex', '-1');
       target.style.outline = 'none';
       target.focus({ preventScroll: true });
@@ -312,11 +287,9 @@
     }
   }
 
-  window.__diagnosisReset = function () { held = { pass: '', left: 0, freeUsed: false, email: '' }; restart(); };
+  window.__diagnosisReset = restart;
 
   var s = recall('sessionStorage', STORE);
-  if (s && Array.isArray(s.answers) && Array.isArray(s.turns)) state = s;
-  var h = recall('localStorage', PASS);
-  if (h && typeof h === 'object') held = Object.assign(held, h);
+  if (s && Array.isArray(s.answers) && Array.isArray(s.turns)) state = Object.assign(fresh(), s);
   show(false);
 })();

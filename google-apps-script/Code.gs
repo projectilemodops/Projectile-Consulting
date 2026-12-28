@@ -4,8 +4,8 @@
  * Receives bookings from the website (/api/book), adds them to the "Bookings" tab
  * of this Google Sheet, emails the client a confirmation and notifies Projectile.
  *
- * Also keeps the Free Business Diagnosis (/api/diagnose): finished diagnoses go to the
- * "Diagnoses" tab and are emailed to the client and to Projectile, and the "Idea bank"
+ * Also keeps the Free Business Diagnosis (/api/diagnose): each preliminary report goes to the
+ * "Diagnoses" tab and into the booking emails, and the "Idea bank"
  * tab feeds Ask Projectile. Edits to the Idea bank reach the website within about 10 minutes.
  *
  * Setup (once):
@@ -68,7 +68,6 @@ function doPost(e) {
     return jsonOut({ ok: false, error: 'unauthorised' });
   }
   if (data.type === 'ideas') return jsonOut({ ok: true, ideas: readIdeas() });
-  if (data.type === 'diagnosis') return saveDiagnosis(data);
 
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -83,6 +82,7 @@ function doPost(e) {
       data.need, data.suggested_system, (data.suggested_modules || []).join(', '),
       data.suggestion_summary, 'New', '', data.transcript
     ].map(safeCell));
+    if (data.diagnosis) saveDiagnosis(ss, data, received);
   } finally {
     lock.releaseLock();
   }
@@ -110,8 +110,8 @@ function sendClientEmail(d) {
     ['WhatsApp', d.whatsapp]
   ];
   if (d.pain_points && d.pain_points.length) rows.push(['What is hurting', d.pain_points.join('; ')]);
-  if (d.need) rows.push(['Your need', d.need]);
-  if (d.suggested_system) {
+  if (d.need && !d.diagnosis) rows.push(['Your need', d.need]);
+  if (d.suggested_system && !d.diagnosis) {
     rows.push(['Suggested starting point', d.suggested_system +
       (d.suggested_modules && d.suggested_modules.length ? ' (' + d.suggested_modules.join(', ') + ')' : '')]);
   }
@@ -124,7 +124,7 @@ function sendClientEmail(d) {
     '<div style="background:#F4F6F5;padding:24px;border-radius:0 0 12px 12px">' +
     '<p>Hi ' + esc(first) + ',</p>' +
     '<p>Thanks for booking a Process Review with us. Here is what we have:</p>' +
-    table(rows) +
+    table(rows) + (d.diagnosis ? reportHtml(d.diagnosis.report) : '') +
     '<p>A principal will confirm the time with you on WhatsApp or by email within one business day. ' +
     'The review takes about 45 minutes. We will walk through how the work happens today, and you will leave with a first-module plan, a timeline and a naira cost.</p>' +
     '<p>Need to change something? Reply to this email or message us on WhatsApp at ' + esc(WHATSAPP) + '.</p>' +
@@ -134,6 +134,7 @@ function sendClientEmail(d) {
 
   var text = 'Hi ' + first + ',\n\nThanks for booking a Process Review with Projectile Consulting.\n\n' +
     rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n') +
+    (d.diagnosis ? '\n\nYOUR PRELIMINARY REPORT\n' + reportText(d.diagnosis.report) : '') +
     '\n\nA principal will confirm the time with you on WhatsApp or by email within one business day.' +
     '\nNeed to change something? Reply to this email or message us on WhatsApp at ' + WHATSAPP + '.\n\nThe Projectile Consulting team';
 
@@ -160,6 +161,9 @@ function sendTeamEmail(d, sheetUrl) {
   var html = '<div style="font-family:Arial,Helvetica,sans-serif;color:#202B2D">' +
     '<p><strong>New Process Review booking</strong></p>' + table(rows) +
     '<p><a href="https://wa.me/' + digits + '">Message on WhatsApp</a> &nbsp;|&nbsp; <a href="' + sheetUrl + '">Open the bookings sheet</a></p>' +
+    (d.diagnosis ? '<p><strong>Preliminary report</strong> (use this to prepare the full report)</p><pre style="white-space:pre-wrap;font-family:inherit;background:#F4F6F5;padding:12px;border-radius:8px">' +
+      esc(reportText(d.diagnosis.report) + '\n\nTO CONFIRM AT THE REVIEW\n' + (d.diagnosis.report.confirm || []).join('\n') + '\n\nTHEIR ANSWERS\n' +
+        d.diagnosis.answers.map(function (x) { return x.label + ': ' + x.answer; }).join('\n')) + '</pre>' : '') +
     (d.transcript ? '<p><strong>Chat transcript</strong></p><pre style="white-space:pre-wrap;font-family:inherit;background:#F4F6F5;padding:12px;border-radius:8px">' + esc(d.transcript) + '</pre>' : '') +
     '</div>';
   MailApp.sendEmail({
@@ -198,9 +202,10 @@ function jsonOut(obj) {
 // ---------- Free Business Diagnosis ----------
 
 var DIAG_SHEET = 'Diagnoses';
-var DIAG_HEADERS = ['Received (Lagos time)', 'Reference', 'Name', 'Business', 'Email', 'WhatsApp', 'Diagnosis',
+var DIAG_HEADERS = ['Received (Lagos time)', 'Reference', 'Name', 'Business', 'Email', 'WhatsApp', 'Review slot', 'Diagnosis',
   'What brings in the money', 'How a sale moves', 'What to protect', 'Where it slows down', 'What the numbers say',
-  'Where money may be slipping', 'This week', 'Suggested modules', 'Status', 'Notes', 'Full report'];
+  'Preliminary report', 'To confirm at the review', 'Suggested modules', 'Full report status', 'Notes'];
+var REPORT_STATUSES = ['Not started', 'Writing', 'Ready', 'Sent'];
 var IDEA_SHEET = 'Idea bank';
 var IDEA_HEADERS = ['Use it? (Yes / No)', 'Title', 'The idea, in your own words', 'Use it when they mention...', 'Where it came from (private)'];
 
@@ -208,8 +213,9 @@ function setupDiagnosis(ss) {
   var d = ss.getSheetByName(DIAG_SHEET) || ss.insertSheet(DIAG_SHEET);
   if (d.getLastRow() === 0) d.appendRow(DIAG_HEADERS);
   styleHeader(d, DIAG_HEADERS.length);
-  d.getRange(2, DIAG_HEADERS.indexOf('Status') + 1, 999, 1).setDataValidation(
-    SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).build());
+  d.getRange(2, DIAG_HEADERS.indexOf('Full report status') + 1, 999, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(REPORT_STATUSES, true).build());
+  d.setColumnWidth(DIAG_HEADERS.indexOf('Preliminary report') + 1, 460);
 
   var b = ss.getSheetByName(IDEA_SHEET) || ss.insertSheet(IDEA_SHEET);
   if (b.getLastRow() === 0) {
@@ -239,68 +245,35 @@ function readIdeas() {
   });
 }
 
-function saveDiagnosis(d) {
-  var c = d.contact, b = d.brief, r = d.report, a = d.answers || [];
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  try {
-    if (!ss.getSheetByName(DIAG_SHEET)) setupDiagnosis(ss);
-    var sheet = ss.getSheetByName(DIAG_SHEET);
-    // The same diagnosis sent twice is kept once.
-    if (sheet.getLastRow() > 1) {
-      var refs = sheet.getRange(2, 2, sheet.getLastRow() - 1, 1).getValues();
-      for (var i = 0; i < refs.length; i++) if (refs[i][0] === d.reference) return jsonOut({ ok: true, reference: d.reference });
-    }
-    sheet.appendRow([
-      Utilities.formatDate(new Date(), 'Africa/Lagos', 'yyyy-MM-dd HH:mm'), d.reference, c.name, c.company, c.email, c.whatsapp, b.headline
-    ].concat(a.map(function (x) { return x.answer; })).concat([
-      b.leak, b.this_week, r ? (r.modules || []).join(', ') : '', 'New', '', r ? reportText(r) : 'NOT WRITTEN: the AI was busy. Please follow up by hand.'
-    ]).map(safeCell));
-  } finally {
-    lock.releaseLock();
-  }
-  try { emailDiagnosis(d); } catch (err) { console.error('Diagnosis email failed: ' + err); }
-  try {
-    MailApp.sendEmail({
-      to: NOTIFY_EMAIL, replyTo: c.email, name: 'Projectile website',
-      subject: 'New business diagnosis: ' + c.company,
-      body: c.name + ', ' + c.company + '\nEmail: ' + c.email + '\nWhatsApp: ' + c.whatsapp + '\n\nDiagnosis: ' + b.headline +
-        '\n\n' + a.map(function (x) { return x.label + ':\n' + x.answer; }).join('\n\n') +
-        (r ? '\n\nThe report was emailed to them.' : '\n\nTHE FULL REPORT WAS NOT WRITTEN. They are expecting it from you.') +
-        '\n\nSheet: ' + ss.getUrl()
-    });
-  } catch (err) { console.error('Team email failed: ' + err); }
-  return jsonOut({ ok: true, reference: d.reference });
+function saveDiagnosis(ss, d, received) {
+  if (!ss.getSheetByName(DIAG_SHEET)) setupDiagnosis(ss);
+  var r = d.diagnosis.report;
+  ss.getSheetByName(DIAG_SHEET).appendRow([
+    received, d.reference, d.name, d.company, d.email, d.whatsapp, d.slot_label, r.headline
+  ].concat(d.diagnosis.answers.map(function (x) { return x.answer; })).concat([
+    reportText(r), (r.confirm || []).join('\n'), (r.modules || []).join(', '), 'Not started', ''
+  ]).map(safeCell));
 }
 
+// The preliminary report as [heading, [lines]], for the emails and the sheet.
+function reportParts(r) {
+  var proof = function (x) { return x.said ? ' (You said: "' + x.said + '")' : ''; };
+  return [
+    ['What makes you money', [r.money]],
+    ['What is working', r.working.map(function (w) { return w.point + proof(w); })],
+    ['Where it is going wrong', r.wrong.map(function (w) { return (w.said ? '' : 'Worth checking: ') + w.point + (w.effect ? ' ' + w.effect : '') + proof(w); })],
+    ['What your figures show', r.calc ? [r.calc.figure + ' (' + r.calc.sum + '): ' + r.calc.meaning] : []],
+    ['What is missing', r.lacking || []],
+    ['What a system could look like', [r.system]]
+  ].filter(function (p) { return p[1].length; });
+}
 function reportText(r) {
-  return 'HOW A SALE MOVES\n' + r.steps.map(function (s) { return s.step + ' (' + s.state + '): ' + s.note; }).join('\n') +
-    '\n\nTHE PLAN\n' + r.plan.map(function (p) { return p.when + ': ' + p.action + '\nWhy: ' + p.why + '\nHow you will know: ' + p.measure; }).join('\n\n') +
-    (r.check ? '\n\nWORTH CONFIRMING\n' + r.check : '') + (r.fit ? '\n\nWHERE A SYSTEM COULD HELP\n' + r.fit : '');
+  return r.headline + '\n\n' + reportParts(r).map(function (p) { return p[0].toUpperCase() + '\n' + p[1].join('\n'); }).join('\n\n');
 }
-
-function emailDiagnosis(d) {
-  var c = d.contact, b = d.brief, r = d.report;
-  var first = String(c.name).split(' ')[0];
-  var head = function (t) { return '<h3 style="color:#0F5C5A;margin:24px 0 6px;font-size:16px">' + esc(t) + '</h3>'; };
-  var para = function (t) { return '<p style="margin:0 0 8px">' + esc(t) + '</p>'; };
-  var html = '<div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;color:#202B2D;line-height:1.55">' +
-    '<div style="background:#0F5C5A;color:#fff;padding:20px 24px;border-radius:12px 12px 0 0"><strong>PROJECTILE CONSULTING</strong><br>Business diagnosis for ' + esc(c.company) + '</div>' +
-    '<div style="background:#F4F6F5;padding:24px;border-radius:0 0 12px 12px">' +
-    para('Hi ' + first + ',') + '<p style="font-size:19px;font-weight:bold">' + esc(b.headline) + '</p>' +
-    head('What makes you money') + para(b.money) + (b.keep ? head('What to protect') + para(b.keep) : '') +
-    head('Where money may be slipping') + para(b.leak) +
-    (b.calc ? para(b.calc.figure + ' (' + b.calc.sum + '): ' + b.calc.meaning) : '') +
-    (r ? head('How your sale moves') + r.steps.map(function (s) { return para(s.step + ' (' + s.state + '). ' + s.note); }).join('') +
-      r.plan.map(function (p) { return head(p.when) + para(p.action) + (p.why ? para('Why: ' + p.why) : '') + (p.measure ? para('How you will know: ' + p.measure) : ''); }).join('') +
-      (r.check ? head('Worth confirming') + para(r.check) : '') + (r.fit ? head('Where a system could help') + para(r.fit) : '')
-      : para('Your full report is not ready yet. Someone from our team will send it to you.')) +
-    '<p style="margin-top:24px">This is a first diagnosis, prepared by our AI assistant from what you told us. For the next step, book a free 45-minute Process Review with a principal: <a href="https://www.projectileconsulting.ng/book-a-review.html">projectileconsulting.ng</a></p>' +
-    para('The Projectile Consulting team') + '</div></div>';
-  MailApp.sendEmail({
-    to: c.email, replyTo: NOTIFY_EMAIL, name: 'Projectile Consulting',
-    subject: 'Your business diagnosis (' + d.reference + ')', htmlBody: html,
-    body: 'Hi ' + first + ',\n\n' + b.headline + '\n\n' + b.leak + '\n\n' + (r ? reportText(r) : 'Your full report is not ready yet. Someone from our team will send it to you.')
-  });
+function reportHtml(r) {
+  return '<h3 style="margin:24px 0 6px">Your preliminary report</h3><p style="font-size:18px;font-weight:bold;margin:0 0 8px">' + esc(r.headline) + '</p>' +
+    reportParts(r).map(function (p) {
+      return '<p style="color:#0F5C5A;font-weight:bold;margin:16px 0 4px">' + esc(p[0]) + '</p>' + p[1].map(function (t) { return '<p style="margin:0 0 6px">' + esc(t) + '</p>'; }).join('');
+    }).join('') +
+    '<p style="margin-top:16px">Our AI assistant prepared this from what you told us. Our team will check it with you at the review and use it to prepare your full report.</p>';
 }
