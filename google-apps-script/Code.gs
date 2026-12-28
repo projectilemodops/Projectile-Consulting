@@ -4,8 +4,9 @@
  * Receives bookings from the website (/api/book), adds them to the "Bookings" tab
  * of this Google Sheet, emails the client a confirmation and notifies Projectile.
  *
- * Also keeps the Free Business Diagnosis (/api/diagnose): each preliminary report goes to the
- * "Diagnoses" tab and into the booking emails, and the "Idea bank"
+ * Also keeps the Free Business Diagnosis (/api/diagnose): everyone who gets a preliminary
+ * report goes to the "Diagnoses" tab and is emailed a copy, whether or not they book. If they
+ * book later, the same row is updated, and the "Idea bank"
  * tab holds what Ask Projectile has been taught. Manage it from the website admin.
  *
  * Setup (once):
@@ -21,7 +22,7 @@
 // Clients always reply to HELLO, and the team notice goes to both inboxes.
 var HELLO = 'hello@projectileconsulting.ng';
 var NOTIFY_EMAIL = HELLO + ',projectilemodops@gmail.com';
-var VERSION = 2;
+var VERSION = 3;
 var WHATSAPP = '+234 907 169 6358';
 var SHEET_NAME = 'Bookings';
 var STATUSES = ['New', 'Contacted', 'Scheduled', 'Completed', 'No-show', 'Not a fit'];
@@ -72,6 +73,7 @@ function doPost(e) {
   if (!secret || data.secret !== secret) {
     return jsonOut({ ok: false, error: 'unauthorised' });
   }
+  if (data.type === 'lead') return saveLead(data);
   if (data.type) return ideaRequest(data);
 
   var lock = LockService.getScriptLock();
@@ -87,7 +89,7 @@ function doPost(e) {
       data.need, data.suggested_system, (data.suggested_modules || []).join(', '),
       data.suggestion_summary, 'New', '', data.transcript
     ].map(safeCell));
-    if (data.diagnosis) saveDiagnosis(ss, data, received);
+    if (!markBooked(ss, data) && data.diagnosis) saveDiagnosis(ss, data, received);
   } finally {
     lock.releaseLock();
   }
@@ -167,8 +169,7 @@ function sendTeamEmail(d, sheetUrl) {
     '<p><strong>New Process Review booking</strong></p>' + table(rows) +
     '<p><a href="https://wa.me/' + digits + '">Message on WhatsApp</a> &nbsp;|&nbsp; <a href="' + sheetUrl + '">Open the bookings sheet</a></p>' +
     (d.diagnosis ? '<p><strong>Preliminary report</strong> (check this at the review; the full report comes once they take us on)</p><pre style="white-space:pre-wrap;font-family:inherit;background:#F4F6F5;padding:12px;border-radius:8px">' +
-      esc(reportText(d.diagnosis.report) + '\n\nTO CONFIRM AT THE REVIEW\n' + (d.diagnosis.report.confirm || []).join('\n') + '\n\nTHEIR ANSWERS\n' +
-        d.diagnosis.answers.map(function (x) { return x.label + ': ' + x.answer; }).join('\n')) + '</pre>' : '') +
+      esc(teamReport(d.diagnosis)) + '</pre>' : '') +
     (d.transcript ? '<p><strong>Chat transcript</strong></p><pre style="white-space:pre-wrap;font-family:inherit;background:#F4F6F5;padding:12px;border-radius:8px">' + esc(d.transcript) + '</pre>' : '') +
     '</div>';
   send({
@@ -308,6 +309,74 @@ function ideaRequest(d) {
     lock.releaseLock();
   }
   return jsonOut({ ok: false, error: 'bad_type' });
+}
+
+var NOT_BOOKED = 'Not booked yet';
+
+// Someone finished the diagnosis. Files them once, emails them the report and tells the team.
+function saveLead(d) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    if (!ss.getSheetByName(DIAG_SHEET)) setupDiagnosis(ss);
+    var sheet = ss.getSheetByName(DIAG_SHEET);
+    if (sheet.getLastRow() > 1) {
+      var refs = sheet.getRange(2, 2, sheet.getLastRow() - 1, 1).getValues();
+      for (var i = 0; i < refs.length; i++) if (String(refs[i][0]) === d.reference) return jsonOut({ ok: true, reference: d.reference });
+    }
+    d.slot_label = NOT_BOOKED;
+    saveDiagnosis(ss, d, Utilities.formatDate(new Date(), 'Africa/Lagos', 'yyyy-MM-dd HH:mm'));
+  } finally {
+    lock.releaseLock();
+  }
+  var r = d.diagnosis.report;
+  var first = String(d.name).split(' ')[0];
+  var link = 'https://projectileconsulting.ng/book-a-review';
+  try {
+    send({
+      to: d.email, replyTo: HELLO, name: 'Projectile Consulting', subject: 'Your business report from Projectile',
+      body: 'Hi ' + first + ',\n\nHere is the preliminary report you asked for.\n\n' + reportText(r) + '\n\nTo go through it with a principal, book a free 45-minute review: ' + link +
+        '\n\nWe may write to you again about this report. If you would rather we did not, reply "stop". If you did not ask for this, please ignore it.\n\nThe Projectile Consulting team',
+      htmlBody: '<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#202B2D;line-height:1.5">' +
+        '<div style="background:#0F5C5A;color:#fff;padding:20px 24px;border-radius:12px 12px 0 0;font-size:18px;font-weight:bold">PROJECTILE CONSULTING</div>' +
+        '<div style="background:#F4F6F5;padding:24px;border-radius:0 0 12px 12px"><p>Hi ' + esc(first) + ',</p><p>Here is the preliminary report you asked for.</p>' + reportHtml(r) +
+        '<p style="margin:24px 0"><a href="' + link + '" style="background:#FF6B4A;color:#202B2D;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold">Book a free review</a></p>' +
+        '<p>The Projectile Consulting team</p><p style="font-size:12px;color:#53616A">We may write to you again about this report. If you would rather we did not, reply "stop". If you did not ask for this, please ignore it.</p></div></div>'
+    });
+  } catch (err) { console.error('Report email failed: ' + err); }
+  try {
+    send({
+      to: HELLO, replyTo: d.email, name: 'Projectile website', subject: 'New diagnosis, not booked yet: ' + (d.company || d.name),
+      body: d.name + (d.company ? ', ' + d.company : '') + '\nEmail: ' + d.email + (d.whatsapp ? '\nWhatsApp: ' + d.whatsapp : '') + '\n\nThey have their report by email. Reply to this message to follow up.\n\n' + teamReport(d.diagnosis) + '\n\nSheet: ' + ss.getUrl(),
+      htmlBody: '<div style="font-family:Arial,Helvetica,sans-serif;color:#202B2D"><p><strong>Finished the diagnosis, not booked yet</strong></p>' +
+        table([['Name', d.name], ['Business', d.company], ['Email', d.email], ['WhatsApp', d.whatsapp]]) + '<p>They have their report by email. Reply to this message to follow up.</p>' +
+        '<pre style="white-space:pre-wrap;font-family:inherit;background:#F4F6F5;padding:12px;border-radius:8px">' + esc(teamReport(d.diagnosis)) + '</pre><p><a href="' + ss.getUrl() + '">Open the sheet</a></p></div>'
+    });
+  } catch (err) { console.error('Team email failed: ' + err); }
+  return jsonOut({ ok: true, reference: d.reference });
+}
+
+// When someone who took the diagnosis books, their row gets the slot. Matches on the
+// diagnosis reference, or on the email address if they booked from another page.
+function markBooked(ss, d) {
+  var sheet = ss.getSheetByName(DIAG_SHEET);
+  if (!sheet || sheet.getLastRow() < 2) return false;
+  var rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 7).getValues();
+  for (var i = rows.length - 1; i >= 0; i--) {
+    var sameRef = d.lead_reference && String(rows[i][1]) === d.lead_reference;
+    var sameEmail = !d.lead_reference && String(rows[i][4]).toLowerCase() === String(d.email).toLowerCase();
+    if ((sameRef || sameEmail) && String(rows[i][6]) === NOT_BOOKED) {
+      sheet.getRange(i + 2, 2, 1, 6).setValues([[d.reference, d.name, d.company, d.email, d.whatsapp, d.slot_label].map(safeCell)]);
+      return true;
+    }
+  }
+  return false;
+}
+
+function teamReport(g) {
+  return reportText(g.report) + '\n\nTO CONFIRM AT THE REVIEW\n' + (g.report.confirm || []).join('\n') + '\n\nTHEIR ANSWERS\n' +
+    g.answers.map(function (x) { return x.label + ': ' + x.answer; }).join('\n');
 }
 
 function saveDiagnosis(ss, d, received) {

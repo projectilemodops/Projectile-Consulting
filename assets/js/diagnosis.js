@@ -1,5 +1,5 @@
 // Free Business Diagnosis page. Asks one question at a time, keeps the notes beside it,
-// then shows the preliminary report and books the review that leads to the full one. Talks to /api/diagnose.
+// asks where to send the report, shows it, and books the review that leads to the full one. Talks to /api/diagnose.
 (function () {
   var LABELS = ['What brings in the money', 'How a sale moves', 'What to protect', 'Where it slows down', 'What the numbers say'];
   var FIRST = 'What do you sell, and which part of it brings in most of your money?';
@@ -11,12 +11,12 @@
     'A guess is fine. We will only use the figures you give us.'
   ];
   var WHATSAPP = 'https://wa.me/2349071696358';
-  var STORE = 'projectile-diagnosis-v2';
+  var STORE = 'projectile-diagnosis-v3';
   var $ = function (id) { return document.getElementById(id); };
   var form = $('dx-form');
   if (!form) return;
 
-  var fresh = function () { return { answers: [], turns: [], draft: '', report: null, sig: '', step: 'ask', contact: {}, booked: null }; };
+  var fresh = function () { return { answers: [], turns: [], draft: '', report: null, sig: '', step: 'ask', contact: {}, lead: null, booked: null }; };
   var state = fresh();
   var busy = false;
 
@@ -64,6 +64,7 @@
     $('dx-interview').hidden = false;
     $('dx-result').hidden = true;
     form.hidden = false;
+    $('dx-contact').hidden = true;
     $('dx-count').textContent = 'Question ' + (i + 1) + ' of 5';
     $('dx-ack').hidden = !(last && last.ack);
     $('dx-ack').textContent = last ? last.ack : '';
@@ -71,7 +72,7 @@
     $('dx-hint').textContent = HINTS[i];
     $('dx-answer').value = state.draft;
     $('dx-back').hidden = i === 0;
-    $('dx-send').textContent = i === 4 ? 'Show my report' : 'Continue';
+    $('dx-send').textContent = i === 4 ? 'Finish' : 'Continue';
     notes(false);
   }
 
@@ -94,26 +95,14 @@
     state.draft = '';
     notes(true);
     var isLast = state.answers.length === 5;
-    working(true, isLast ? 'Writing your report…' : 'Reading your answer…');
+    working(true, 'Reading your answer…');
     var next = call({ action: 'next', answers: state.answers });
-    var report = isLast ? call({ action: 'report', answers: state.answers }) : null;
     // A failed note never stops the interview: the visitor's own words stand in for it.
     next = next.then(function (r) { return r && r.ok ? r : null; }, function () { return null; });
-    Promise.all([next, report]).then(function (r) {
-      var turn = r[0] || { note: text.slice(0, 90), ack: '', question: isLast ? '' : ['', 'Think of your last sale. What happened, step by step, from the customer’s first message to the money landing?', 'What do you do so well that customers come back or tell others?', 'Where does work wait, get repeated or get forgotten?', 'In a normal week, about how many people ask to buy, and how many pay? Rough figures are fine.'][state.answers.length] };
-      if (!isLast) { state.turns.push({ note: turn.note, ack: turn.ack, question: turn.question }); return; }
-      var b = r[1];
-      if (b && b.ok) {
-        state.turns.push({ note: turn.note, ack: '', question: '' });
-        state.report = b.report; state.sig = b.sig; state.step = 'report';
-        return;
-      }
-      state.answers.pop(); state.draft = text;
-      if (b && b.error === 'free_used') { state.step = 'finished'; return; }
-      throw new Error('busy');
-    }).catch(function () {
-      if (state.answers.length === 5) { state.answers.pop(); state.draft = text; }
-      problem('We could not finish your report just now. Your answers are safe. Please wait a minute and press the button again.');
+    next.then(function (r) {
+      var turn = r || { note: text.slice(0, 90), ack: '', question: isLast ? '' : ['', 'Think of your last sale. What happened, step by step, from the customer’s first message to the money landing?', 'What do you do so well that customers come back or tell others?', 'Where does work wait, get repeated or get forgotten?', 'In a normal week, about how many people ask to buy, and how many pay? Rough figures are fine.'][state.answers.length] };
+      state.turns.push({ note: turn.note, ack: isLast ? '' : turn.ack, question: turn.question });
+      if (isLast) state.step = 'contact';
     }).then(function () {
       working(false);
       save();
@@ -123,11 +112,61 @@
 
   $('dx-answer').addEventListener('input', function () { state.draft = $('dx-answer').value; problem(''); save(); });
   $('dx-back').addEventListener('click', function () {
-    if (busy || !state.answers.length) return;
+    if (!busy && state.answers.length) goBack();
+  });
+
+  // ---------- where to send it ----------
+  function goBack() {
     state.draft = state.answers.pop();
     state.turns.length = state.answers.length;
+    state.step = 'ask';
     save(); ask(); $('dx-answer').focus();
+  }
+  function contactView() {
+    $('dx-intro').hidden = true;
+    $('dx-interview').hidden = false;
+    $('dx-result').hidden = true;
+    form.hidden = true;
+    $('dx-contact').hidden = false;
+    var box = $('dx-contact-fields');
+    box.textContent = '';
+    var wa = field('whatsapp', 'WhatsApp number (optional)', 'tel', 'tel', '0803 000 0000');
+    wa.querySelector('input').required = false;
+    add(box, field('name', 'Your name', 'text', 'name', 'Chinedu Okafor'), field('email', 'Email', 'email', 'email', 'A Gmail address is fine'), wa);
+    notes(false);
+  }
+  $('dx-contact-back').addEventListener('click', function () { if (!busy) goBack(); });
+  $('dx-contact').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (busy) return;
+    var err = $('dx-contact-error'), go = $('dx-contact-send');
+    var set = function (on) { busy = on; go.disabled = on; $('dx-contact-back').disabled = on; go.textContent = on ? 'Writing your report…' : 'Show my report'; };
+    err.hidden = true; set(true);
+    call({ action: 'report', answers: state.answers, contact: state.contact }).then(function (r) { return r; }, function () { return null; }).then(function (r) {
+      set(false);
+      if (r && r.ok) {
+        state.report = r.report; state.sig = r.sig; state.step = 'report'; state.lead = null;
+        save(); show(true); sendCopy(); return;
+      }
+      if (r && r.error === 'free_used') { state.step = 'finished'; save(); show(true); return; }
+      var names = { name: 'your name', email: 'your email', whatsapp: 'your WhatsApp number' };
+      err.textContent = r && r.fields ? 'Please check ' + r.fields.map(function (x) { return names[x]; }).join(' and ') + '.' : 'We could not finish your report just now. Your answers are safe. Please wait a minute and press the button again.';
+      err.hidden = false;
+    });
   });
+
+  // Emails the report and files it for the team, while the visitor reads it on the page.
+  function sendCopy() {
+    call({ action: 'lead', answers: state.answers, report: state.report, sig: state.sig, contact: state.contact }).then(function (r) { return r; }, function () { return null; }).then(function (r) {
+      state.lead = r && r.ok ? { reference: r.reference, email: r.email, trial: r.trial } : { failed: true };
+      save();
+      if ($('dx-sent')) sentLine($('dx-sent'));
+    });
+  }
+  function sentLine(n) {
+    var l = state.lead;
+    n.textContent = !l ? 'Emailing your copy…' : l.failed ? 'We could not email your copy just now. Please save or screenshot this page.' : l.trial ? 'On the live site, a copy is now emailed to ' + l.email + '.' : 'We have emailed a copy to ' + l.email + '.';
+  }
 
   // ---------- the diagnosis ----------
   var card = 'bg-light-surface rounded-lg border border-light-outline-variant p-gutter-lg md:p-gutter-xl';
@@ -146,6 +185,8 @@
       el('p', 'font-label text-label-lg text-projectile-teal', 'Your preliminary report'),
       el('h1', 'font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance', r.headline),
       el('p', 'font-body text-body-lg text-light-on-surface-variant max-w-prose', r.money)));
+    var sent = el('p', 'font-body text-body-sm text-light-on-surface-variant'); sent.id = 'dx-sent'; sent.setAttribute('role', 'status'); sentLine(sent);
+    add(box.firstChild, sent);
 
     var good = group('What is working');
     r.working.forEach(function (w) { add(good, add(el('div', 'py-gutter-sm'), el('p', 'font-body text-body-md text-light-on-surface', w.point), proof(w.said))); });
@@ -225,7 +266,7 @@
       if (day === 0 || day === 6) { err.textContent = 'Please choose a day from Monday to Friday.'; err.hidden = false; return; }
       busy = true; err.hidden = true; go.disabled = true; go.textContent = 'Booking…';
       var c = state.contact;
-      call({ action: 'book', answers: state.answers, report: state.report, sig: state.sig, contact: c }).then(function (r) { return r; }, function () { return null; }).then(function (r) {
+      call({ action: 'book', answers: state.answers, report: state.report, sig: state.sig, contact: c, lead: state.lead && state.lead.reference }).then(function (r) { return r; }, function () { return null; }).then(function (r) {
         busy = false; go.disabled = false; go.textContent = 'Book my review';
         if (r && r.ok) { state.booked = { reference: r.reference, slot: r.slot_label, email: r.email, trial: r.trial }; state.step = 'booked'; save(); show(true); return; }
         err.textContent = '';
@@ -267,6 +308,8 @@
 
   function show(move) {
     if (state.step === 'ask') { ask(); if (move) $('dx-answer').focus(); return; }
+    $('dx-contact-fields').textContent = ''; // the booking form reuses these field names
+    if (state.step === 'contact') { contactView(); if (move) { $('dx-name').focus({ preventScroll: true }); window.scrollTo({ top: $('dx-contact').getBoundingClientRect().top + window.scrollY - 96 }); } return; }
     $('dx-intro').hidden = true;
     $('dx-interview').hidden = true;
     var out = $('dx-result');
@@ -292,4 +335,6 @@
   var s = recall('sessionStorage', STORE);
   if (s && Array.isArray(s.answers) && Array.isArray(s.turns)) state = Object.assign(fresh(), s);
   show(false);
+  // The page closed before the copy went out: send it now. The sheet files each person once.
+  if (state.report && (!state.lead || state.lead.failed)) { state.lead = null; if ($('dx-sent')) sentLine($('dx-sent')); sendCopy(); }
 })();

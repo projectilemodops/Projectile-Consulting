@@ -71,7 +71,7 @@
 
         <div id="dx-intro" class="max-w-2xl pb-gutter-xl">
           <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance">What makes you money, and what is slowing it down?</h1>
-          <p class="mt-gutter-md font-body text-body-lg text-light-on-surface-variant text-pretty">Answer five questions the way you would explain your business to a friend. You will get a preliminary report on what is working, where it is going wrong and what is missing. It is free and takes about five minutes.</p>
+          <p class="mt-gutter-md font-body text-body-lg text-light-on-surface-variant text-pretty">Answer five questions the way you would explain your business to a friend. You will get a preliminary report on what is working, where it is going wrong and what is missing. It is free and takes about five minutes. We will ask for your email at the end, so we can send you a copy.</p>
         </div>
 
         <noscript><p class="font-body text-body-md pb-gutter-lg">This page needs JavaScript. You can also <a class="underline" href="book-a-review">book a free Process Review</a>.</p></noscript>
@@ -89,6 +89,21 @@
               <button id="dx-send" type="submit" class="inline-flex items-center justify-center px-gutter-lg py-3 rounded bg-projectile-coral text-on-projectile-coral font-label text-label-lg transition-colors duration-state-change hover:bg-light-secondary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-projectile-teal disabled:opacity-60 disabled:cursor-wait">Continue</button>
               <button id="dx-back" type="button" hidden class="px-gutter-sm py-3 font-label text-label-lg text-projectile-teal underline underline-offset-4">Change my last answer</button>
             </div>
+          </form>
+
+          <!-- Where to send it -->
+          <form id="dx-contact" hidden class="lg:col-span-7 bg-light-surface rounded-lg border border-light-outline-variant p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <h2 class="font-headline text-headline-sm md:text-headline-md text-light-on-surface text-pretty">Thank you. Where should we send your report?</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant">It opens on this page, and a copy goes to your email so you can keep it.</p>
+            </div>
+            <div id="dx-contact-fields" class="flex flex-col gap-gutter-md"></div>
+            <p id="dx-contact-error" hidden role="alert" class="font-body text-body-sm text-coral-text"></p>
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <button id="dx-contact-send" type="submit" class="inline-flex items-center justify-center px-gutter-lg py-3 rounded bg-projectile-coral text-on-projectile-coral font-label text-label-lg transition-colors duration-state-change hover:bg-light-secondary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-projectile-teal disabled:opacity-60 disabled:cursor-wait">Show my report</button>
+              <button id="dx-contact-back" type="button" class="px-gutter-sm py-3 font-label text-label-lg text-projectile-teal underline underline-offset-4">Change my last answer</button>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant">We will email your report and may write to you again about it. If you would rather we did not, reply "stop".</p>
           </form>
 
           <!-- The notes -->
