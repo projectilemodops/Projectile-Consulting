@@ -16,7 +16,12 @@
  *      to the environment variables on Vercel and Netlify, then redeploy both.
  */
 
-var NOTIFY_EMAIL = 'projectilemodops@gmail.com';
+// Emails go out from HELLO once it is added in this Gmail account under
+// Settings > Accounts and Import > Send mail as. Until then they go out from Gmail.
+// Clients always reply to HELLO, and the team notice goes to both inboxes.
+var HELLO = 'hello@projectileconsulting.ng';
+var NOTIFY_EMAIL = HELLO + ',projectilemodops@gmail.com';
+var VERSION = 2;
 var WHATSAPP = '+234 907 169 6358';
 var SHEET_NAME = 'Bookings';
 var STATUSES = ['New', 'Contacted', 'Scheduled', 'Completed', 'No-show', 'Not a fit'];
@@ -53,7 +58,7 @@ function setup() {
 }
 
 function doGet() {
-  return jsonOut({ ok: true, service: 'Projectile bookings' });
+  return jsonOut({ ok: true, service: 'Projectile bookings', version: VERSION });
 }
 
 function doPost(e) {
@@ -126,7 +131,7 @@ function sendClientEmail(d) {
     '<p>Thanks for booking a Process Review with us. Here is what we have:</p>' +
     table(rows) + (d.diagnosis ? reportHtml(d.diagnosis.report) : '') +
     '<p>A principal will confirm the time with you on WhatsApp or by email within one business day. ' +
-    (d.diagnosis ? 'The review is free and takes about 45 minutes.</p>' : 'The review takes about 45 minutes. We will walk through how the work happens today, and you will leave with a first-module plan, a timeline and a naira cost.</p>') +
+    (d.diagnosis ? 'The review is free and takes about 45 minutes.</p>' : 'The review takes about 45 minutes. We will walk through how the work happens today, and you will leave knowing what is holding the business back, and what working with us would cost.</p>') +
     '<p>Need to change something? Reply to this email or message us on WhatsApp at ' + esc(WHATSAPP) + '.</p>' +
     '<p style="margin-top:24px">The Projectile Consulting team</p>' +
     '<p style="font-size:12px;color:#53616A">Understand. Structure. Build. Advance.</p>' +
@@ -138,13 +143,13 @@ function sendClientEmail(d) {
     '\n\nA principal will confirm the time with you on WhatsApp or by email within one business day.' +
     '\nNeed to change something? Reply to this email or message us on WhatsApp at ' + WHATSAPP + '.\n\nThe Projectile Consulting team';
 
-  MailApp.sendEmail({
+  send({
     to: d.email,
     subject: 'Your Process Review request (' + d.reference + ')',
     body: text,
     htmlBody: html,
     name: 'Projectile Consulting',
-    replyTo: NOTIFY_EMAIL
+    replyTo: HELLO
   });
 }
 
@@ -166,7 +171,7 @@ function sendTeamEmail(d, sheetUrl) {
         d.diagnosis.answers.map(function (x) { return x.label + ': ' + x.answer; }).join('\n')) + '</pre>' : '') +
     (d.transcript ? '<p><strong>Chat transcript</strong></p><pre style="white-space:pre-wrap;font-family:inherit;background:#F4F6F5;padding:12px;border-radius:8px">' + esc(d.transcript) + '</pre>' : '') +
     '</div>';
-  MailApp.sendEmail({
+  send({
     to: NOTIFY_EMAIL,
     subject: 'New booking: ' + d.company + ' (' + d.slot_label + ')',
     body: rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n') + '\n\nSheet: ' + sheetUrl +
@@ -175,6 +180,28 @@ function sendTeamEmail(d, sheetUrl) {
     name: 'Projectile website',
     replyTo: d.email
   });
+}
+
+function send(m) {
+  var fromHello = false;
+  try { fromHello = GmailApp.getAliases().indexOf(HELLO) !== -1; } catch (err) { console.error('Alias check failed: ' + err); }
+  if (fromHello) {
+    try {
+      GmailApp.sendEmail(m.to, m.subject, m.body, { from: HELLO, htmlBody: m.htmlBody, name: m.name, replyTo: m.replyTo });
+      return;
+    } catch (err) {
+      console.error('Could not send from ' + HELLO + ', using Gmail instead: ' + err);
+    }
+  }
+  MailApp.sendEmail(m);
+}
+
+// Run this from the editor to check the emails. It sends one to you and says which address it used.
+function testEmail() {
+  var on = GmailApp.getAliases().indexOf(HELLO) !== -1;
+  send({ to: NOTIFY_EMAIL, subject: 'Test from the Projectile website script', name: 'Projectile Consulting', replyTo: HELLO,
+    body: 'This email works.', htmlBody: '<p>This email works.</p>' });
+  Logger.log(on ? 'Sent using ' + HELLO : 'Sent from Gmail. ' + HELLO + ' is not set up under "Send mail as" yet.');
 }
 
 function table(rows) {
