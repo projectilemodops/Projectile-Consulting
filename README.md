@@ -13,6 +13,7 @@ Static multi-page website for Projectile Consulting. No build step: open `index.
 | `case-studies.html` | Case studies (switchable tabs) |
 | `our-story.html` | The story behind the vision |
 | `book-a-review.html` | Process Review request form |
+| `free-diagnosis.html` | Free Business Diagnosis: five questions, a preliminary report, then a booking |
 
 ## Shared files
 

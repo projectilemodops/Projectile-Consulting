@@ -168,6 +168,10 @@
     starters.appendChild(chip);
   });
 
+  var diagnosis = el('a', 'px-3 py-1.5 rounded-full bg-projectile-teal text-on-projectile-teal font-body text-body-sm', 'Get a free business diagnosis');
+  diagnosis.href = BASE + 'free-diagnosis.html';
+  starters.insertBefore(diagnosis, starters.firstChild);
+
   // ---------- talking to the server ----------
   var busy = false;
 
