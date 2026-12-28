@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Blog admin | Projectile Consulting</title>
+  <title>Admin | Projectile Consulting</title>
   <link rel="icon" href="../assets/img/emblem.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,13 +18,20 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-3">
       <span class="w-9 h-9 rounded-full bg-white flex items-center justify-center shrink-0"><img src="../assets/img/emblem.svg" alt="" class="h-6 w-auto"></span>
       <div class="flex-1 min-w-0">
-        <div class="font-headline text-[18px] font-semibold leading-tight">Projectile blog admin</div>
-        <div class="text-[12px] opacity-80">Write, edit and publish articles</div>
+        <div class="font-headline text-[18px] font-semibold leading-tight">Projectile admin</div>
+        <div class="text-[12px] opacity-80">Your blog and what Ask Projectile knows</div>
       </div>
       <a href="../blog/index.html" target="_blank" rel="noopener" class="hidden sm:inline text-[14px] underline opacity-90 hover:opacity-100">View blog</a>
       <button id="logout-btn" type="button" hidden class="text-[14px] px-3 py-1.5 rounded border border-white/40 hover:bg-white/10">Log out</button>
     </div>
   </header>
+
+  <nav id="admin-nav" hidden aria-label="Admin" class="bg-white border-b border-light-outline-variant">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex gap-6 font-label text-label-lg">
+      <button type="button" data-view="list" class="py-3 border-b-2">Blog posts</button>
+      <button type="button" data-view="ideas" class="py-3 border-b-2">Idea bank</button>
+    </div>
+  </nav>
 
   <div id="flash" hidden role="status" class="max-w-6xl mx-auto px-4 sm:px-6 mt-4">
     <div class="rounded-lg px-4 py-3 text-[15px] flex items-start gap-3">
@@ -38,7 +45,7 @@
     <!-- Login -->
     <section id="view-login" hidden class="max-w-sm mx-auto mt-10 bg-white rounded-xl border border-light-outline-variant p-6 shadow-sm">
       <h1 class="font-headline text-[22px] font-semibold">Log in</h1>
-      <p class="text-[14px] text-light-on-surface-variant mt-1">Enter the admin password to manage blog posts.</p>
+      <p class="text-[14px] text-light-on-surface-variant mt-1">Enter the admin password.</p>
       <form id="login-form" class="mt-5 flex flex-col gap-3">
         <label for="password" class="text-[14px] font-medium">Password</label>
         <input id="password" type="password" autocomplete="current-password" required class="rounded border-light-outline-variant focus:border-projectile-teal focus:ring-projectile-teal">
@@ -61,6 +68,9 @@
       <p id="list-empty" hidden class="mt-8 text-center text-light-on-surface-variant">No posts yet. Press "New post" to write your first one.</p>
       <p id="list-loading" hidden class="mt-8 text-center text-light-on-surface-variant">Loading posts...</p>
     </section>
+
+    <!-- Idea bank -->
+    <section id="view-ideas" hidden></section>
 
     <!-- Editor -->
     <section id="view-editor" hidden>
@@ -158,6 +168,7 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/marked@15/marked.min.js"></script>
+  <script src="../assets/js/ideas.js"></script>
   <script src="../assets/js/admin.js"></script>
 </body>
 </html>

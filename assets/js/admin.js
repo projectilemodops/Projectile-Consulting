@@ -11,7 +11,14 @@
 
   // ---------- helpers ----------
   function show(view) {
-    ['login', 'list', 'editor'].forEach(function (v) { $('view-' + v).hidden = v !== view; });
+    ['login', 'list', 'editor', 'ideas'].forEach(function (v) { $('view-' + v).hidden = v !== view; });
+    $('admin-nav').hidden = view === 'login';
+    $('admin-nav').querySelectorAll('button').forEach(function (b) {
+      var on = b.dataset.view === (view === 'editor' ? 'list' : view);
+      b.classList.toggle('border-projectile-teal', on); b.classList.toggle('text-projectile-teal', on);
+      b.classList.toggle('border-transparent', !on); b.classList.toggle('text-light-on-surface-variant', !on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
     $('logout-btn').hidden = view === 'login';
     window.scrollTo(0, 0);
   }
@@ -147,6 +154,17 @@
   }
   $('refresh-btn').addEventListener('click', loadList);
   $('new-btn').addEventListener('click', function () { openEditor(null); });
+
+  // ---------- sections ----------
+  var ideas = window.ProjectileIdeas($('view-ideas'), api, flash);
+  $('admin-nav').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-view]');
+    if (!b) return;
+    if (dirty && !confirm('You have unsaved changes. Leave without saving?')) return;
+    dirty = false;
+    $('flash').hidden = true;
+    if (b.dataset.view === 'ideas') { show('ideas'); ideas.load(); } else loadList();
+  });
 
   // ---------- editor ----------
   var fields = ['title', 'summary', 'date', 'tags', 'author', 'cover-alt'];

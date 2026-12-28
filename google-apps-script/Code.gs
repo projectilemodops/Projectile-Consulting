@@ -6,7 +6,7 @@
  *
  * Also keeps the Free Business Diagnosis (/api/diagnose): each preliminary report goes to the
  * "Diagnoses" tab and into the booking emails, and the "Idea bank"
- * tab feeds Ask Projectile. Edits to the Idea bank reach the website within about 10 minutes.
+ * tab holds what Ask Projectile has been taught. Manage it from the website admin.
  *
  * Setup (once):
  *   1. Run setup() from the editor and approve the permissions.
@@ -67,7 +67,7 @@ function doPost(e) {
   if (!secret || data.secret !== secret) {
     return jsonOut({ ok: false, error: 'unauthorised' });
   }
-  if (data.type === 'ideas') return jsonOut({ ok: true, ideas: readIdeas() });
+  if (data.type) return ideaRequest(data);
 
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -126,7 +126,7 @@ function sendClientEmail(d) {
     '<p>Thanks for booking a Process Review with us. Here is what we have:</p>' +
     table(rows) + (d.diagnosis ? reportHtml(d.diagnosis.report) : '') +
     '<p>A principal will confirm the time with you on WhatsApp or by email within one business day. ' +
-    'The review takes about 45 minutes. We will walk through how the work happens today, and you will leave with a first-module plan, a timeline and a naira cost.</p>' +
+    (d.diagnosis ? 'The review is free and takes about 45 minutes.</p>' : 'The review takes about 45 minutes. We will walk through how the work happens today, and you will leave with a first-module plan, a timeline and a naira cost.</p>') +
     '<p>Need to change something? Reply to this email or message us on WhatsApp at ' + esc(WHATSAPP) + '.</p>' +
     '<p style="margin-top:24px">The Projectile Consulting team</p>' +
     '<p style="font-size:12px;color:#53616A">Understand. Structure. Build. Advance.</p>' +
@@ -161,7 +161,7 @@ function sendTeamEmail(d, sheetUrl) {
   var html = '<div style="font-family:Arial,Helvetica,sans-serif;color:#202B2D">' +
     '<p><strong>New Process Review booking</strong></p>' + table(rows) +
     '<p><a href="https://wa.me/' + digits + '">Message on WhatsApp</a> &nbsp;|&nbsp; <a href="' + sheetUrl + '">Open the bookings sheet</a></p>' +
-    (d.diagnosis ? '<p><strong>Preliminary report</strong> (use this to prepare the full report)</p><pre style="white-space:pre-wrap;font-family:inherit;background:#F4F6F5;padding:12px;border-radius:8px">' +
+    (d.diagnosis ? '<p><strong>Preliminary report</strong> (check this at the review; the full report comes once they take us on)</p><pre style="white-space:pre-wrap;font-family:inherit;background:#F4F6F5;padding:12px;border-radius:8px">' +
       esc(reportText(d.diagnosis.report) + '\n\nTO CONFIRM AT THE REVIEW\n' + (d.diagnosis.report.confirm || []).join('\n') + '\n\nTHEIR ANSWERS\n' +
         d.diagnosis.answers.map(function (x) { return x.label + ': ' + x.answer; }).join('\n')) + '</pre>' : '') +
     (d.transcript ? '<p><strong>Chat transcript</strong></p><pre style="white-space:pre-wrap;font-family:inherit;background:#F4F6F5;padding:12px;border-radius:8px">' + esc(d.transcript) + '</pre>' : '') +
@@ -205,9 +205,10 @@ var DIAG_SHEET = 'Diagnoses';
 var DIAG_HEADERS = ['Received (Lagos time)', 'Reference', 'Name', 'Business', 'Email', 'WhatsApp', 'Review slot', 'Diagnosis',
   'What brings in the money', 'How a sale moves', 'What to protect', 'Where it slows down', 'What the numbers say',
   'Preliminary report', 'To confirm at the review', 'Suggested modules', 'Full report status', 'Notes'];
-var REPORT_STATUSES = ['Not started', 'Writing', 'Ready', 'Sent'];
+var REPORT_STATUSES = ['Review first', 'On retainer', 'Writing', 'Sent', 'Not going ahead'];
 var IDEA_SHEET = 'Idea bank';
-var IDEA_HEADERS = ['Use it? (Yes / No)', 'Title', 'The idea, in your own words', 'Use it when they mention...', 'Where it came from (private)'];
+var IDEA_HEADERS = ['Status', 'Title', 'The idea', 'Use it when they mention', 'Where it came from', 'Added (Lagos time)', 'ID'];
+var IDEA_STATUSES = ['In use', 'Off', 'Waiting'];
 
 function setupDiagnosis(ss) {
   var d = ss.getSheetByName(DIAG_SHEET) || ss.insertSheet(DIAG_SHEET);
@@ -218,15 +219,11 @@ function setupDiagnosis(ss) {
   d.setColumnWidth(DIAG_HEADERS.indexOf('Preliminary report') + 1, 460);
 
   var b = ss.getSheetByName(IDEA_SHEET) || ss.insertSheet(IDEA_SHEET);
-  if (b.getLastRow() === 0) {
-    b.appendRow(IDEA_HEADERS);
-    b.appendRow(['No', 'Example: answer fast', 'People who ask to buy cool off quickly. Decide who replies, and how soon, before spending on more adverts.',
-      'enquiry, message, comment, reply, WhatsApp', 'Example row. Change it or delete it.']);
-  }
+  if (b.getLastRow() === 0) b.appendRow(IDEA_HEADERS);
   styleHeader(b, IDEA_HEADERS.length);
   b.setColumnWidth(3, 460); b.setColumnWidth(4, 260);
   b.getRange(2, 1, 999, 1).setDataValidation(
-    SpreadsheetApp.newDataValidation().requireValueInList(['Yes', 'No'], true).build());
+    SpreadsheetApp.newDataValidation().requireValueInList(IDEA_STATUSES, true).build());
 }
 
 function styleHeader(sheet, n) {
@@ -235,14 +232,55 @@ function styleHeader(sheet, n) {
   sheet.setColumnWidths(1, n, 170);
 }
 
-function readIdeas() {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(IDEA_SHEET);
-  if (!sheet || sheet.getLastRow() < 2) return [];
-  return sheet.getRange(2, 1, sheet.getLastRow() - 1, 4).getValues().filter(function (r) {
-    return /^yes$/i.test(String(r[0]).trim()) && r[1] && r[2];
-  }).slice(0, 300).map(function (r) {
-    return { title: String(r[1]), idea: String(r[2]).slice(0, 600), use_when: String(r[3]) };
-  });
+function ideaSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss.getSheetByName(IDEA_SHEET)) setupDiagnosis(ss);
+  return ss.getSheetByName(IDEA_SHEET);
+}
+
+function readIdeas(sheet) {
+  if (sheet.getLastRow() < 2) return [];
+  return sheet.getRange(2, 1, sheet.getLastRow() - 1, IDEA_HEADERS.length).getValues().map(function (r, i) {
+    return { row: i + 2, status: String(r[0]), title: String(r[1]), idea: String(r[2]), use_when: String(r[3]), source: String(r[4]), added: String(r[5]), id: String(r[6]) };
+  }).filter(function (i) { return i.title && i.idea; });
+}
+
+function ideaRequest(d) {
+  var sheet = ideaSheet();
+  if (d.type === 'ideas') return jsonOut({ ok: true, ideas: readIdeas(sheet).filter(function (i) { return i.status === 'In use'; }).slice(0, 300) });
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var all = readIdeas(sheet);
+    if (d.type === 'ideas_all') {
+      // A row typed straight into the sheet has no ID yet. Give it one so the admin can edit it.
+      all.forEach(function (i) { if (!i.id) { i.id = Utilities.getUuid(); sheet.getRange(i.row, 7).setValue(i.id); } });
+      return jsonOut({ ok: true, ideas: all.reverse() });
+    }
+    if (d.type === 'idea_delete') {
+      all.forEach(function (i) { if (i.id === d.id) sheet.deleteRow(i.row); });
+      return jsonOut({ ok: true });
+    }
+    if (d.type === 'idea_save' || d.type === 'learn') {
+      var n = d.idea, learned = d.type === 'learn';
+      if (learned) {
+        var same = all.some(function (i) { return i.title.toLowerCase() === String(n.title).toLowerCase(); });
+        var waiting = all.filter(function (i) { return i.status === 'Waiting'; }).length;
+        if (same || waiting >= 100) return jsonOut({ ok: true, skipped: true });
+      }
+      var old = !learned && n.id ? all.filter(function (i) { return i.id === n.id; })[0] : null;
+      var id = old ? old.id : Utilities.getUuid();
+      var row = [learned ? 'Waiting' : n.status, n.title, n.idea, n.use_when, learned ? 'Learned from a visitor' : n.source || 'Added in the admin',
+        old ? old.added : Utilities.formatDate(new Date(), 'Africa/Lagos', 'yyyy-MM-dd HH:mm'), id].map(safeCell);
+      if (old) sheet.getRange(old.row, 1, 1, row.length).setValues([row]);
+      else sheet.appendRow(row);
+      return jsonOut({ ok: true, id: id });
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  return jsonOut({ ok: false, error: 'bad_type' });
 }
 
 function saveDiagnosis(ss, d, received) {
@@ -251,7 +289,7 @@ function saveDiagnosis(ss, d, received) {
   ss.getSheetByName(DIAG_SHEET).appendRow([
     received, d.reference, d.name, d.company, d.email, d.whatsapp, d.slot_label, r.headline
   ].concat(d.diagnosis.answers.map(function (x) { return x.answer; })).concat([
-    reportText(r), (r.confirm || []).join('\n'), (r.modules || []).join(', '), 'Not started', ''
+    reportText(r), (r.confirm || []).join('\n'), (r.modules || []).join(', '), 'Review first', ''
   ]).map(safeCell));
 }
 
@@ -275,5 +313,5 @@ function reportHtml(r) {
     reportParts(r).map(function (p) {
       return '<p style="color:#0F5C5A;font-weight:bold;margin:16px 0 4px">' + esc(p[0]) + '</p>' + p[1].map(function (t) { return '<p style="margin:0 0 6px">' + esc(t) + '</p>'; }).join('');
     }).join('') +
-    '<p style="margin-top:16px">Our AI assistant prepared this from what you told us. Our team will check it with you at the review and use it to prepare your full report.</p>';
+    '<p style="margin-top:16px">Our AI assistant prepared this from what you told us. At the free review, a principal will check it with you. The full report comes after that, once you take us on: we study the business in more depth and set out all our findings and the system we propose.</p>';
 }

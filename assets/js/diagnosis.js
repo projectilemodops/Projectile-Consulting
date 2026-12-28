@@ -193,10 +193,10 @@
     var f = el('form', card + ' grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl lg:gap-x-section');
     f.id = 'dx-book';
     var list = el('ul', 'list-disc pl-5 flex flex-col gap-gutter-sm font-body text-body-md text-light-on-surface');
-    ['We check these findings with you, including anything marked “Worth checking”.', 'We show you what to change, in what order, and what it will cost in naira.', 'If you are happy with it, we start work.'].forEach(function (t) { list.appendChild(el('li', '', t)); });
+    ['The review is free. A principal checks these findings with you, including anything marked “Worth checking”.', 'If you decide to work with us, we agree a retainer and study the business in more depth.', 'You then get the full report: all our findings, and the system we propose for you.'].forEach(function (t) { list.appendChild(el('li', '', t)); });
     add(f, add(el('div', 'flex flex-col gap-gutter-md'),
-      el('h2', 'font-headline text-headline-md text-light-on-surface', 'Get your full report from our team'),
-      el('p', 'font-body text-body-md text-light-on-surface-variant max-w-prose', 'This report shows what is happening. The answers come from people. Book a free 45-minute review, and our team will use this report to prepare your full one.'), list));
+      el('h2', 'font-headline text-headline-md text-light-on-surface', 'Go through this with our team'),
+      el('p', 'font-body text-body-md text-light-on-surface-variant max-w-prose', 'This report shows what is happening. Finding the right answer takes a conversation. Book a free 45-minute review, and we will take it from here.'), list));
 
     var time = el('select', inputCls); time.id = 'dx-preferred_time'; time.required = true;
     [['', 'Choose a time'], ['09:00', '9:00 am'], ['10:00', '10:00 am'], ['11:00', '11:00 am'], ['12:00', '12:00 pm'], ['13:00', '1:00 pm'], ['14:00', '2:00 pm'], ['15:00', '3:00 pm'], ['16:00', '4:00 pm']].forEach(function (o) {
@@ -251,7 +251,7 @@
       el('p', 'font-body text-body-lg text-light-on-surface max-w-prose', b.slot + '. A principal will confirm the time with you within one business day.'),
       el('p', 'font-body text-body-md text-light-on-surface-variant max-w-prose', b.trial
         ? 'On the live site, this preliminary report would now be emailed to ' + b.email + ' and to your team, and added to your Google Sheet.'
-        : 'We have emailed this preliminary report to ' + b.email + '. Our team has it too, and will use it to prepare your full report. Your reference is ' + b.reference + '.'));
+        : 'We have emailed this preliminary report to ' + b.email + '. Our team has it too, and will read it before you speak. Your reference is ' + b.reference + '.'));
   }
 
   function restart() { state = fresh(); save(); problem(''); show(true); }
