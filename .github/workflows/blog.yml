@@ -32,8 +32,8 @@ jobs:
       - run: node scripts/build-blog.mjs
       - name: Commit the built pages
         run: |
-          git config user.name "projectile-blog-bot"
-          git config user.email "projectile-blog-bot@users.noreply.github.com"
+          git config user.name "projectilemodops"
+          git config user.email "projectilemodops@gmail.com"
           git add blog
           if git diff --cached --quiet; then
             echo "Blog pages already up to date."
