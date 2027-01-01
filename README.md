@@ -62,7 +62,7 @@ The site also runs on Cloudflare Pages (project `projectileconsulting`), connect
 - Environment variables live in the Cloudflare dashboard (Workers & Pages > projectileconsulting > Settings > Variables and Secrets). Add each one as a Secret, under Production. Changes take effect on the next deployment.
 - Do not add a `wrangler.toml` or `wrangler.jsonc` file: it would take over the project's settings from the dashboard.
 
-### Environment variables (Vercel and Netlify)
+### Environment variables (Cloudflare, Vercel and Netlify)
 
 | Variable | Required | Default |
 |---|---|---|
@@ -100,7 +100,7 @@ Posts are Markdown files in `blog/posts/`. See `blog/README.md` for how to write
 
 A private page for writing posts without touching GitHub. Log in with the admin password, write, add pictures, and press Publish. The admin saves the post and pictures to this repository through the GitHub API; the blog workflow then builds the pages and Vercel and Netlify publish them.
 
-Environment variables (Vercel and Netlify, Production):
+Environment variables (Cloudflare, Vercel and Netlify, Production):
 
 | Variable | What it is |
 |---|---|
