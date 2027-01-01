@@ -53,6 +53,15 @@ AI providers are tried in order until one answers: Groq, Gemini, then a backup m
 
 After editing page text, run `python3 scripts/build_knowledge.py` so the chat knows about the change.
 
+### Cloudflare Pages
+
+The site also runs on Cloudflare Pages (project `projectileconsulting`), connected to this repository. Every push to `main` publishes it.
+
+- Build command: `node scripts/build-cloudflare.mjs`. Output folder: `dist`. It holds the public pages only.
+- Server functions: `functions/api/`, sharing the code in `lib/`.
+- Environment variables live in the Cloudflare dashboard (Workers & Pages > projectileconsulting > Settings > Variables and Secrets). Add each one as a Secret, under Production. Changes take effect on the next deployment.
+- Do not add a `wrangler.toml` or `wrangler.jsonc` file: it would take over the project's settings from the dashboard.
+
 ### Environment variables (Vercel and Netlify)
 
 | Variable | Required | Default |
