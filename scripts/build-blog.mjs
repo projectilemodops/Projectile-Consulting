@@ -69,6 +69,10 @@ function shell() {
   head = fix(head);
   foot = fix(foot);
   // Mark Blog as the current page in both menus.
+  // The home page marks Home as the current page. On the blog it is an ordinary link.
+  head = head
+    .replace(/<a href="\.\.\/" aria-current="page" data-design-text-token="label-lg" class="[^"]*">Home<\/a>/, '<a href="../" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Home</a>')
+    .replace(/<a href="\.\.\/" aria-current="page" data-design-text-token="body-md" class="[^"]*">Home<\/a>/, '<a href="../" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface hover:text-light-primary">Home</a>');
   head = head.replace(
     /<a href="\.\.\/blog\/" data-design-text-token="label-lg" class="[^"]*">Blog<\/a>/,
     '<a href="../blog/" aria-current="page" data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary border-b-2 border-projectile-coral py-1">Blog</a>'
